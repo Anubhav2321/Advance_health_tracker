@@ -23,11 +23,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('date-display').innerText = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
     let targetCalories = 2000;
+    let targetProtein = 150, targetCarbs = 220, targetFats = 65;
 
     // --- Bottom Nav FAB Button ---
     const addDataBtn = document.getElementById('add-data-btn');
     if (addDataBtn) {
-        addDataBtn.addEventListener('click', () => { window.location.href = '/dashboard'; });
+        addDataBtn.addEventListener('click', () => { window.location.href = '/dashboard?log=1'; });
     }
 
     // 2. Load Initial Data & Render Meal List
@@ -42,30 +43,61 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (profileResult.status === "success" && profileResult.data) {
                 targetCalories = profileResult.data.target_calories || 2000;
+                targetProtein = profileResult.data.target_protein_g || 150;
+                targetCarbs = profileResult.data.target_carbs_g || 220;
+                targetFats = profileResult.data.target_fats_g || 65;
                 document.getElementById('ui-target-cal').innerText = targetCalories;
             }
-            
+
             if (dietResult.status === "success" && dietResult.data) {
                 const data = dietResult.data;
-                document.getElementById('ui-consumed-cal').innerText = data.daily_total_calories || 0;
-                
-                // ROBUST Rendering for Logged Meals
+                const consumed = data.daily_total_calories || 0;
+                const pro = Math.round(data.daily_total_protein || 0);
+                const carb = Math.round(data.daily_total_carbs || 0);
+                const fat = Math.round(data.daily_total_fats || 0);
+
+                document.getElementById('ui-consumed-cal').innerText = consumed;
+                const barFill = document.getElementById('diet-cal-bar-fill');
+                if (barFill) {
+                    const pct = targetCalories > 0 ? Math.min((consumed / targetCalories) * 100, 100) : 0;
+                    barFill.style.width = `${pct}%`;
+                }
+
+                const proVal = document.getElementById('diet-pro-val');
+                const carbVal = document.getElementById('diet-carb-val');
+                const fatVal = document.getElementById('diet-fat-val');
+                if (proVal) proVal.textContent = `${pro}/${targetProtein}g`;
+                if (carbVal) carbVal.textContent = `${carb}/${targetCarbs}g`;
+                if (fatVal) fatVal.textContent = `${fat}/${targetFats}g`;
+
+                const proBar = document.getElementById('diet-pro-bar');
+                const carbBar = document.getElementById('diet-carb-bar');
+                const fatBar = document.getElementById('diet-fat-bar');
+                if (proBar) proBar.style.width = `${Math.min((pro / targetProtein) * 100, 100)}%`;
+                if (carbBar) carbBar.style.width = `${Math.min((carb / targetCarbs) * 100, 100)}%`;
+                if (fatBar) fatBar.style.width = `${Math.min((fat / targetFats) * 100, 100)}%`;
+
                 if (data.meals && Array.isArray(data.meals) && data.meals.length > 0) {
                     mealsList.innerHTML = '';
-                    data.meals.forEach(log => {
+                    data.meals.forEach((log, idx) => {
                         const itemsArray = log.items || [];
                         let itemsText = itemsArray.map(i => i.food_name || 'Unknown Item').join(', ');
-                        
+
                         mealsList.innerHTML += `
                             <div class="meal-card">
                                 <div class="meal-header">
                                     <h4>${log.meal_type || 'Meal'}</h4>
-                                    <span>${log.total_calories || 0} kcal</span>
+                                    <div class="meal-header-right">
+                                        <span class="meal-kcal-badge">${log.total_calories || 0} kcal</span>
+                                        <button type="button" class="meal-delete-btn" data-meal-idx="${idx}" title="Remove Meal" aria-label="Remove Meal">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="meal-details">
                                     <p>${itemsText}</p>
-                                    <p style="margin-top: 5px; color: var(--accent-purple);">
-                                        P: ${log.total_protein || 0}g | C: ${log.total_carbs || 0}g | F: ${log.total_fats || 0}g
+                                    <p class="meal-macros">
+                                        P: ${log.total_protein || 0}g · C: ${log.total_carbs || 0}g · F: ${log.total_fats || 0}g
                                     </p>
                                 </div>
                             </div>
@@ -79,11 +111,127 @@ document.addEventListener('DOMContentLoaded', async () => {
             content.style.display = 'flex';
         } catch (error) {
             console.error(error);
-            spinner.innerHTML = '<div style="color: #ff5e5e;">Error loading Data.</div>';
+            spinner.innerHTML = '<div style="color: var(--danger-red);">Error loading Data.</div>';
         }
     }
-    
+
     loadDietData();
+
+    // Delete logged meal via event delegation
+    mealsList.addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('.meal-delete-btn');
+        if (!delBtn) return;
+        const mealIndex = parseInt(delBtn.dataset.mealIdx, 10);
+        if (isNaN(mealIndex)) return;
+
+        try {
+            const res = await fetch('/api/diet/meal', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_email: userEmail, date: today, meal_index: mealIndex })
+            });
+            if (res.ok) {
+                await loadDietData();
+                if (window.showToast) window.showToast('Meal removed', 'info');
+            }
+        } catch (err) {
+            console.error('Failed to delete meal:', err);
+        }
+    });
+
+    // Quick-Add Food Presets
+    const FOOD_PRESETS = {
+        eggs: { food_name: '2 Boiled Eggs', calories: 156, protein: 12, carbs: 1.2, fats: 10, meal_type: 'Breakfast' },
+        whey: { food_name: 'Whey Protein Scoop', calories: 120, protein: 24, carbs: 3, fats: 1.5, meal_type: 'Snacks' },
+        banana: { food_name: '1 Medium Banana', calories: 105, protein: 1.3, carbs: 27, fats: 0.3, meal_type: 'Snacks' },
+        chicken: { food_name: '150g Grilled Chicken Breast', calories: 248, protein: 46.5, carbs: 0, fats: 5.4, meal_type: 'Lunch' },
+        oats: { food_name: 'Oatmeal Bowl (65g)', calories: 250, protein: 10.5, carbs: 43, fats: 4.5, meal_type: 'Breakfast' }
+    };
+
+    document.querySelectorAll('.quick-food-chip').forEach(chip => {
+        chip.addEventListener('click', async () => {
+            const preset = FOOD_PRESETS[chip.dataset.preset];
+            if (!preset) return;
+            const postData = {
+                user_email: userEmail,
+                date: today,
+                meal_type: preset.meal_type,
+                items: [{
+                    food_name: preset.food_name,
+                    calories: preset.calories,
+                    protein: preset.protein,
+                    carbs: preset.carbs,
+                    fats: preset.fats
+                }],
+                total_calories: preset.calories,
+                total_protein: preset.protein,
+                total_carbs: preset.carbs,
+                total_fats: preset.fats
+            };
+            try {
+                const res = await fetch('/api/diet/log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(postData)
+                });
+                if (res.ok) {
+                    await loadDietData();
+                    if (window.showToast) window.showToast(`Logged ${preset.food_name}`, 'success');
+                }
+            } catch (err) {
+                console.error('Quick food preset error:', err);
+            }
+        });
+    });
+
+    // Custom Meal Modal
+    const openCmBtn = document.getElementById('open-custom-meal-btn');
+    const closeCmBtn = document.getElementById('close-custom-meal-btn');
+    const cmModal = document.getElementById('custom-meal-modal');
+    const cmForm = document.getElementById('custom-meal-form');
+
+    if (openCmBtn && cmModal) openCmBtn.addEventListener('click', () => cmModal.classList.add('active'));
+    if (closeCmBtn && cmModal) closeCmBtn.addEventListener('click', () => cmModal.classList.remove('active'));
+    if (cmModal) cmModal.addEventListener('click', (e) => { if (e.target === cmModal) cmModal.classList.remove('active'); });
+
+    if (cmForm) {
+        cmForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const foodName = document.getElementById('cm-name').value.trim();
+            const mealType = document.getElementById('cm-type').value;
+            const cals = parseInt(document.getElementById('cm-cal').value, 10) || 0;
+            const pro = parseFloat(document.getElementById('cm-pro').value) || 0;
+            const carb = parseFloat(document.getElementById('cm-carb').value) || 0;
+            const fat = parseFloat(document.getElementById('cm-fat').value) || 0;
+            if (!foodName) return;
+
+            const postData = {
+                user_email: userEmail,
+                date: today,
+                meal_type: mealType,
+                items: [{ food_name: foodName, calories: cals, protein: pro, carbs: carb, fats: fat }],
+                total_calories: cals,
+                total_protein: pro,
+                total_carbs: carb,
+                total_fats: fat
+            };
+            try {
+                const res = await fetch('/api/diet/log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(postData)
+                });
+                if (res.ok) {
+                    cmForm.reset();
+                    cmModal.classList.remove('active');
+                    await loadDietData();
+                    if (window.showToast) window.showToast(`Logged ${foodName}`, 'success');
+                }
+            } catch (err) {
+                console.error('Custom meal error:', err);
+            }
+        });
+    }
 
     // 3. AI Meal Planner Logic
     const planBtn = document.getElementById('generate-plan-btn');
@@ -168,13 +316,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                     warningBox.innerText = warningData.warning;
                     warningBox.style.display = 'block';
                     if (warningData.warning.includes('WARNING:')) {
-                        warningBox.style.background = 'rgba(255,0,0,0.1)';
-                        warningBox.style.borderLeftColor = '#ff5e5e';
-                        warningBox.style.color = '#ff5e5e';
+                        warningBox.style.background = 'rgba(255, 69, 58, 0.12)';
+                        warningBox.style.borderLeftColor = 'var(--danger-red)';
+                        warningBox.style.color = 'var(--danger-red)';
                     } else {
-                        warningBox.style.background = 'rgba(0,255,135,0.1)';
-                        warningBox.style.borderLeftColor = '#00ff87';
-                        warningBox.style.color = '#00ff87';
+                        warningBox.style.background = 'rgba(48, 209, 88, 0.12)';
+                        warningBox.style.borderLeftColor = 'var(--accent-green)';
+                        warningBox.style.color = 'var(--accent-green)';
                     }
                 }
             }
@@ -311,24 +459,88 @@ document.addEventListener('DOMContentLoaded', async () => {
     let currentAnalyzedFood = null;
     let cameraStream = null;
 
+    function compressFoodImage(file, maxDimension = 1280, quality = 0.85) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+            reader.onload = (event) => {
+                const rawDataUrl = event.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
+                        if (!w || !h) {
+                            resolve(rawDataUrl);
+                            return;
+                        }
+                        if (w > maxDimension || h > maxDimension) {
+                            const scale = Math.min(maxDimension / w, maxDimension / h);
+                            w = Math.max(1, Math.round(w * scale));
+                            h = Math.max(1, Math.round(h * scale));
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                            resolve(rawDataUrl);
+                            return;
+                        }
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let compressed = canvas.toDataURL('image/jpeg', quality);
+                        // Ensure payload comfortably stays below Groq's base64 size limit
+                        if (compressed.length > 4_000_000) {
+                            const scale2 = Math.min(960 / w, 960 / h, 1);
+                            canvas.width = Math.max(1, Math.round(w * scale2));
+                            canvas.height = Math.max(1, Math.round(h * scale2));
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            compressed = canvas.toDataURL('image/jpeg', 0.72);
+                        }
+                        resolve(compressed);
+                    } catch (err) {
+                        resolve(rawDataUrl);
+                    }
+                };
+                img.onerror = () => reject(new Error('Unsupported or corrupted image. Please choose a JPG, PNG, or WebP photo.'));
+                img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
     // --- Upload Photo ---
     uploadScanBtn.addEventListener('click', () => {
         foodUploadInput.click();
     });
 
-    foodUploadInput.addEventListener('change', (e) => {
+    foodUploadInput.addEventListener('change', async (e) => {
         const file = e.target.files[0];
+        foodUploadInput.value = ''; // Reset so same file can be re-selected
         if (!file) return;
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            currentFoodBase64 = event.target.result;
+        if (file.type && !file.type.startsWith('image/')) {
+            if (typeof window.showToast === 'function') {
+                window.showToast('Please select a valid image file (JPG, PNG, or WebP).', 'error');
+            }
+            return;
+        }
+
+        try {
+            currentFoodBase64 = '';
+            currentFoodBase64 = await compressFoodImage(file);
             previewImage.src = currentFoodBase64;
             imagePreviewArea.classList.add('active');
             analysisResults.classList.remove('active');
-        };
-        reader.readAsDataURL(file);
-        foodUploadInput.value = ''; // Reset so same file can be re-selected
+        } catch (err) {
+            if (typeof window.showToast === 'function') {
+                window.showToast(err.message || 'Could not load selected image.', 'error');
+            }
+        }
     });
 
     // --- Camera Capture ---
@@ -488,14 +700,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
 
             ${data.fiber !== undefined || data.sugar !== undefined ? `
-                <div style="display:flex;gap:8px;margin-bottom:12px;">
-                    ${data.fiber !== undefined ? `<div style="flex:1;background:rgba(0,0,0,0.2);padding:8px 10px;border-radius:8px;font-size:0.78rem;">
-                        <span style="color:var(--text-secondary);">Fiber</span>
-                        <span style="float:right;font-weight:600;color:var(--accent-green);">${data.fiber}g</span>
+                <div class="micro-chips-row">
+                    ${data.fiber !== undefined ? `<div class="micro-stat-chip">
+                        <span>Fiber</span>
+                        <span style="color:var(--accent-green);">${data.fiber}g</span>
                     </div>` : ''}
-                    ${data.sugar !== undefined ? `<div style="flex:1;background:rgba(0,0,0,0.2);padding:8px 10px;border-radius:8px;font-size:0.78rem;">
-                        <span style="color:var(--text-secondary);">Sugar</span>
-                        <span style="float:right;font-weight:600;color:var(--accent-pink);">${data.sugar}g</span>
+                    ${data.sugar !== undefined ? `<div class="micro-stat-chip">
+                        <span>Sugar</span>
+                        <span style="color:var(--accent-pink);">${data.sugar}g</span>
                     </div>` : ''}
                 </div>
             ` : ''}
@@ -507,14 +719,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
             ` : ''}
 
-            <div class="log-food-actions" style="display:flex;gap:10px;align-items:center;margin-top:10px;">
-                <select id="analyzed-meal-type" class="add-meal-select" style="flex:1;padding:10px 12px;background:rgba(255,255,255,0.06);border:1px solid rgba(0,243,255,0.2);color:#fff;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;cursor:pointer;">
+            <div class="log-food-actions">
+                <select id="analyzed-meal-type" class="add-meal-select">
                     <option value="Breakfast">Breakfast</option>
                     <option value="Lunch">Lunch</option>
                     <option value="Snacks" selected>Snacks</option>
                     <option value="Dinner">Dinner</option>
                 </select>
-                <button class="log-analyzed-btn" id="log-analyzed-food-btn" style="flex:1;">
+                <button class="log-analyzed-btn" id="log-analyzed-food-btn">
                     <i class="fa-solid fa-plus-circle"></i> Log This Food
                 </button>
             </div>
