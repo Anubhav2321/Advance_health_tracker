@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>BioNexus — Personal Nutrition, Training &amp; Clinical Tracking</title>
+    <meta name="description" content="BioNexus unifies daily nutrition targets, AI food photo scanning, workout volume tracking, 30-day analytics, BMI targets, RIA coaching, and 5-language Cyber-Doc consultations.">
+
+    <script src="js/theme-loader.js?v=5.2"></script>
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="stylesheet" href="css/style.css?v=5.2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            padding-bottom: 0;
+        }
+
+        /* Scroll Reveal (Strictly compositor transform + opacity) */
+        .lp-reveal {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0) scale(0.985);
+            transition: opacity 0.45s var(--spring-snappy), transform 0.55s var(--spring-bounce);
+            transition-delay: var(--lp-delay, 0ms);
+        }
+
+        .lp-reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Sticky Header */
+        .lp-header-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            padding: 10px 14px 0 14px;
+        }
+
+        .lp-header {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 58px;
+            padding: 0 12px 0 16px;
+            border-radius: 18px;
+            background: var(--glass-thick);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 1px solid var(--glass-border-strong);
+            box-shadow: var(--glass-specular), var(--glass-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .lp-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .lp-brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.18), rgba(168, 85, 247, 0.14));
+            border: 1px solid rgba(var(--accent-rgb), 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .lp-brand-mark img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .lp-brand-name {
+            font-size: 1.04rem;
+            font-weight: 750;
+            letter-spacing: -0.025em;
+        }
+
+        .lp-brand-name span {
+            color: var(--accent-text);
+        }
+
+        .lp-nav {
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lp-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 550;
+            padding: 7px 11px;
+            border-radius: 999px;
+            transition: color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .lp-nav a:hover {
+            color: var(--text-primary);
+            background: var(--pill-active-bg);
+        }
+
+        .lp-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .lp-theme-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-thin);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.84rem;
+            touch-action: manipulation;
+            transition: transform 0.2s var(--spring-bounce), color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .lp-theme-btn:hover {
+            color: var(--accent-text);
+            border-color: rgba(var(--accent-rgb), 0.34);
+        }
+
+        .lp-theme-btn:active {
+            transform: scale(0.92);
+        }
+
+        @media (min-width: 920px) {
+            .lp-header-wrap {
+                padding: 16px 24px 0 24px;
+            }
+            .lp-header {
+                padding: 0 14px 0 20px;
+            }
+            .lp-nav {
+                display: flex;
+            }
+        }
+
+        /* Main Container */
+        .lp-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 26px 16px 56px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 58px;
+        }
+
+        @media (min-width: 768px) {
+            .lp-main {
+                padding: 44px 24px 76px 24px;
+                gap: 82px;
+            }
+        }
+
+        /* Hero Section */
+        .lp-hero {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        @media (min-width: 980px) {
+            .lp-hero {
+                grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+                gap: 44px;
+                padding-top: 8px;
+            }
+        }
+
+        .lp-hero-copy {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 17px;
+        }
+
+        .lp-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border-strong);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .lp-eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        .lp-hero-title {
+            font-size: clamp(2rem, 5.2vw, 3.35rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.08;
+            color: var(--text-primary);
+            max-width: 15ch;
+        }
+
+        .lp-hero-title span {
+            color: var(--accent-text);
+        }
+
+        .lp-hero-desc {
+            font-size: clamp(0.95rem, 1.6vw, 1.06rem);
+            line-height: 1.62;
+            color: var(--text-secondary);
+            max-width: 52ch;
+        }
+
+        .lp-hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding-top: 4px;
+            width: 100%;
+        }
+
+        .lp-hero-facts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            padding-top: 8px;
+            border-top: 1px solid var(--glass-border);
+            width: 100%;
+            max-width: 540px;
+        }
+
+        .lp-hero-fact {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 550;
+            color: var(--text-secondary);
+        }
+
+        .lp-hero-fact i {
+            color: var(--accent-text);
+            font-size: 0.82rem;
+        }
+
+        /* Interactive Live Preview Stage */
+        .lp-preview-stage {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border-strong);
+            border-radius: 26px;
+            box-shadow: var(--glass-specular), var(--shadow-soft);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .lp-preview-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
+            padding: 4px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 13px;
+        }
+
+        .lp-preview-tab {
+            height: 32px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 650;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 0.16s ease, color 0.16s ease, transform 0.18s var(--spring-bounce);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 6px;
+        }
+
+        .lp-preview-tab:active {
+            transform: scale(0.95);
+        }
+
+        .lp-preview-tab.active {
+            background: var(--surface-elevated);
+            color: var(--accent-text);
+            box-shadow: var(--glass-specular);
+        }
+
+        .lp-preview-frame {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--bg-dark);
+            border: 1px solid var(--glass-border);
+            aspect-ratio: 16 / 10;
+        }
+
+        .lp-preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+            transition: opacity 0.22s ease, transform 0.36s var(--spring-snappy);
+        }
+
+        .lp-preview-badge {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(12, 16, 24, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f4f6fa;
+            font-size: 0.72rem;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .lp-preview-badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        .lp-preview-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 2px 4px;
+        }
+
+        .lp-preview-caption {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .lp-preview-caption strong {
+            color: var(--text-primary);
+            font-weight: 650;
+        }
+
+        /* Editorial Section Headers */
+        .lp-section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 660px;
+            margin-bottom: 24px;
+        }
+
+        .lp-section-kicker {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-text);
+        }
+
+        .lp-section-title {
+            font-size: clamp(1.55rem, 3.4vw, 2.25rem);
+            font-weight: 750;
+            letter-spacing: -0.025em;
+            line-height: 1.16;
+            color: var(--text-primary);
+        }
+
+        .lp-section-sub {
+            font-size: 0.94rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* Live Biometrics & RIA Bot ("bo") Graphics Strip */
+        .lp-bio-strip {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 860px) {
+            .lp-bio-strip {
+                grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+                gap: 18px;
+            }
+        }
+
+        .lp-bio-card,
+        .lp-ria-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border-strong);
+            border-radius: 22px;
+            box-shadow: var(--shadow-card);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            contain: layout paint;
+        }
+
+        .lp-bio-top {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .lp-bio-rings-wrap {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            flex-shrink: 0;
+        }
+
+        .lp-bio-rings-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .lp-bio-ring-track {
+            fill: none;
+            stroke: var(--track-bg);
+        }
+
+        .lp-bio-ring-fill {
+            fill: none;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.95s var(--spring-snappy);
+        }
+
+        .lp-bio-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .lp-bio-center strong {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lp-bio-center span {
+            font-size: 0.62rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 650;
+            letter-spacing: 0.04em;
+        }
+
+        .lp-bio-metrics-copy {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lp-bio-metrics-copy h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .lp-bio-metrics-copy p {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .lp-bio-ecg-box {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .lp-bio-ecg-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .lp-bio-ecg-meta span {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .lp-bio-ecg-meta strong {
+            font-size: 0.96rem;
+            color: var(--text-primary);
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lp-ecg-graphic {
+            width: 140px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .lp-ecg-graphic polyline {
+            fill: none;
+            stroke: var(--accent-green);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 220;
+            stroke-dashoffset: 220;
+            transition: stroke-dashoffset 1.2s var(--spring-snappy);
+        }
+
+        .lp-reveal.is-visible .lp-ecg-graphic polyline {
+            stroke-dashoffset: 0;
+        }
+
+        /* Animated RIA Bot ("bo" Bot Graphic) */
+        .lp-ria-stage {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lp-ria-bot-wrap {
+            width: 68px;
+            height: 76px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: lp-bot-float 3.4s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes lp-bot-float {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -5px, 0); }
+        }
+
+        .lp-bot-antenna {
+            width: 3px;
+            height: 10px;
+            background: var(--text-secondary);
+            border-radius: 3px 3px 0 0;
+            position: relative;
+        }
+
+        .lp-bot-antenna::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: -3.5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-color);
+        }
+
+        .lp-bot-head {
+            width: 58px;
+            height: 44px;
+            border-radius: 18px;
+            background: var(--modal-surface);
+            border: 1.5px solid rgba(var(--accent-rgb), 0.42);
+            box-shadow: var(--glass-specular), 0 8px 18px rgba(0, 0, 0, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .lp-bot-face {
+            width: 44px;
+            height: 31px;
+            border-radius: 12px;
+            background: var(--bg-dark);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .lp-bot-eye {
+            width: 6px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--accent-text);
+            position: absolute;
+            top: 7px;
+            animation: lp-bot-blink 4.2s infinite;
+        }
+
+        .lp-bot-eye.left { left: 9px; }
+        .lp-bot-eye.right { right: 9px; }
+
+        @keyframes lp-bot-blink {
+            0%, 94%, 98%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.12); }
+        }
+
+        .lp-bot-mouth {
+            width: 11px;
+            height: 5px;
+            border-bottom: 2px solid var(--accent-purple);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .lp-ria-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .lp-ria-copy h3 {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .lp-ria-copy p {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            line-height: 1.48;
+        }
+
+        .lp-ria-bubble {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            min-height: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .lp-ria-bubble-text {
+            transition: opacity 0.2s ease, transform 0.24s var(--spring-snappy);
+        }
+
+        .lp-ria-prompt-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .lp-mini-pill-btn {
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.18s var(--spring-bounce);
+        }
+
+        .lp-mini-pill-btn:active { transform: scale(0.93); }
+
+        .lp-mini-pill-btn.active,
+        .lp-mini-pill-btn:hover {
+            background: rgba(var(--accent-rgb), 0.14);
+            border-color: rgba(var(--accent-rgb), 0.34);
+            color: var(--accent-text);
+        }
+
+        /* Asymmetric Modules Bento Grid */
+        .lp-bento {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .lp-bento {
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+                gap: 18px;
+            }
+            .lp-span-7 { grid-column: span 7; }
+            .lp-span-5 { grid-column: span 5; }
+        }
+
+        .lp-module-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            box-shadow: var(--shadow-card);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            contain: layout paint;
+            transition: transform 0.24s var(--spring-bounce), border-color 0.2s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .lp-module-card:hover {
+                transform: translateY(-2px);
+                border-color: rgba(var(--accent-rgb), 0.34);
+            }
+        }
+
+        .lp-mod-top {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lp-mod-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(var(--accent-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-rgb), 0.22);
+            color: var(--accent-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.96rem;
+            margin-bottom: 2px;
+        }
+
+        .lp-module-card h3 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--text-primary);
+        }
+
+        .lp-module-card p {
+            font-size: 0.87rem;
+            line-height: 1.56;
+            color: var(--text-secondary);
+        }
+
+        .lp-mod-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 7px;
+            padding-top: 12px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        @media (min-width: 560px) {
+            .lp-span-7 .lp-mod-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px 14px;
+            }
+        }
+
+        .lp-mod-list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.81rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .lp-mod-list li i {
+            color: var(--accent-green);
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        /* Food Scanner Animated Viewfinder Mini Graphic */
+        .lp-scan-demo {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 78px minmax(0, 1fr);
+            gap: 12px;
+            align-items: center;
+        }
+
+        .lp-scan-plate {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(255, 159, 10, 0.14), rgba(var(--accent-rgb), 0.08));
+            border: 1px solid rgba(255, 159, 10, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .lp-scan-plate-beam {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-orange), #fff, var(--accent-orange), transparent);
+            border-radius: 999px;
+            animation: lp-mini-beam 2.3s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes lp-mini-beam {
+            0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.55; }
+            50% { transform: translate3d(0, 58px, 0); opacity: 0.98; }
+        }
+
+        .lp-scan-result-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .lp-scan-result-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lp-scan-result-head strong {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lp-scan-score {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            background: rgba(48, 209, 88, 0.13);
+            border: 1px solid rgba(48, 209, 88, 0.26);
+            padding: 2px 8px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .lp-macro-demo {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .lp-macro-stat strong {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 750;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lp-macro-stat span {
+            display: block;
+            font-size: 0.66rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .lp-bar {
+            height: 4px;
+            border-radius: 999px;
+            background: var(--track-bg);
+            overflow: hidden;
+        }
+
+        .lp-bar > i {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            transform-origin: left center;
+            transition: transform 0.7s var(--spring-snappy);
+        }
+
+        /* Interactive Water/Steps Demo Inside Quick Logs Card */
+        .lp-quick-demo {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lp-quick-demo-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .lp-quick-demo-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lp-quick-demo-val small {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Interactive Workout Mini Checklist + Ring */
+        .lp-wo-demo {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lp-wo-mini-ring {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .lp-wo-mini-ring svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .lp-wo-mini-ring span {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lp-wo-moves {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .lp-wo-move-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 9px;
+            border-radius: 9px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            font-size: 0.74rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .lp-wo-move-pill.done {
+            background: rgba(48, 209, 88, 0.12);
+            border-color: rgba(48, 209, 88, 0.3);
+            color: var(--accent-green);
+        }
+
+        /* Interactive Analytics Bar Demo */
+        .lp-analytics-demo {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lp-analytics-demo-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lp-bars-stage {
+            height: 58px;
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+            align-items: end;
+            padding-top: 6px;
+        }
+
+        .lp-chart-bar {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px 6px 3px 3px;
+            background: linear-gradient(180deg, var(--accent-color), rgba(var(--accent-rgb), 0.28));
+            transform-origin: bottom center;
+            transition: transform 0.38s var(--spring-bounce);
+        }
+
+        /* Cyber-Doc AI Graphic Spotlight Card */
+        .lp-cyberdoc-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border-strong);
+            border-radius: 24px;
+            box-shadow: var(--shadow-card);
+            padding: 22px 18px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        @media (min-width: 900px) {
+            .lp-cyberdoc-panel {
+                grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+                padding: 32px;
+                gap: 36px;
+            }
+        }
+
+        .lp-cd-header-graphic {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .lp-cd-orbit-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            background: rgba(var(--accent-rgb), 0.14);
+            border: 1px solid rgba(var(--accent-rgb), 0.3);
+            color: var(--accent-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.24rem;
+            position: relative;
+        }
+
+        .lp-cd-orbit-ring {
+            position: absolute;
+            inset: -6px;
+            width: calc(100% + 12px);
+            height: calc(100% + 12px);
+            animation: bn-orbit-cw 14s linear infinite;
+            pointer-events: none;
+        }
+
+        .lp-cd-voice-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            font-size: 0.74rem;
+            font-weight: 650;
+            color: var(--accent-purple);
+        }
+
+        .lp-cd-wave {
+            display: inline-flex;
+            align-items: center;
+            gap: 2.5px;
+            height: 13px;
+        }
+
+        .lp-cd-wave span {
+            width: 2.5px;
+            border-radius: 999px;
+            background: currentColor;
+            animation: bn-wave-eq 1.1s ease-in-out infinite;
+        }
+
+        .lp-cd-wave span:nth-child(1) { height: 45%; animation-delay: 0s; }
+        .lp-cd-wave span:nth-child(2) { height: 90%; animation-delay: 0.15s; }
+        .lp-cd-wave span:nth-child(3) { height: 60%; animation-delay: 0.3s; }
+        .lp-cd-wave span:nth-child(4) { height: 100%; animation-delay: 0.45s; }
+        .lp-cd-wave span:nth-child(5) { height: 50%; animation-delay: 0.2s; }
+
+        .lp-lang-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 14px;
+        }
+
+        .lp-lang-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+            touch-action: manipulation;
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.18s var(--spring-bounce);
+        }
+
+        .lp-lang-pill:active { transform: scale(0.94); }
+
+        .lp-lang-pill.active {
+            background: rgba(var(--accent-rgb), 0.15);
+            border-color: rgba(var(--accent-rgb), 0.42);
+            color: var(--accent-text);
+        }
+
+        .lp-triage-preview {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: opacity 0.18s ease, transform 0.24s var(--spring-snappy);
+        }
+
+        .lp-triage-bubble-user {
+            align-self: flex-end;
+            max-width: 86%;
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
+            padding: 9px 13px;
+            border-radius: 15px 15px 5px 15px;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .lp-triage-bubble-bot {
+            align-self: flex-start;
+            background: var(--surface-elevated);
+            border: 1px solid var(--glass-border);
+            padding: 12px 14px;
+            border-radius: 15px 15px 15px 5px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .lp-triage-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        /* BMI, Personalization & Security Cards */
+        .lp-details-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .lp-details-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
+            }
+        }
+
+        .lp-detail-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .lp-detail-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .lp-detail-card p {
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        .lp-bmi-bar {
+            position: relative;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #30d158 36%, #ff9f0a 68%, #ff453a 100%);
+            margin: 8px 0 4px 0;
+        }
+
+        .lp-bmi-dot {
+            position: absolute;
+            top: 50%;
+            left: 42%;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--accent-green);
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .lp-swatch-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lp-swatch-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.2s var(--spring-bounce), border-color 0.16s ease;
+        }
+
+        .lp-swatch-btn:hover,
+        .lp-swatch-btn.active {
+            transform: scale(1.14);
+            border-color: var(--text-primary);
+        }
+
+        .lp-stack-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .lp-stack-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* 3-Step Workflow */
+        .lp-steps {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .lp-steps {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
+            }
+        }
+
+        .lp-step-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lp-step-num {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--accent-text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lp-step-card h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .lp-step-card p {
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        /* Closing CTA Band */
+        .lp-closing-cta {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border-strong);
+            border-radius: 24px;
+            box-shadow: var(--shadow-card);
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        @media (min-width: 768px) {
+            .lp-closing-cta {
+                flex-direction: row;
+                align-items: center;
+                padding: 34px 36px;
+            }
+        }
+
+        .lp-closing-cta h2 {
+            font-size: clamp(1.35rem, 2.8vw, 1.8rem);
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .lp-closing-cta p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            max-width: 48ch;
+        }
+
+        .lp-closing-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Footer */
+        .lp-footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px 36px 16px;
+        }
+
+        .lp-footer-inner {
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        .lp-footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .lp-footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .lp-footer-links a:hover {
+            color: var(--accent-text);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lp-ria-bot-wrap,
+            .lp-bot-eye,
+            .lp-scan-plate-beam,
+            .lp-cd-orbit-ring,
+            .lp-cd-wave span {
+                animation: none !important;
+            }
+            .lp-reveal {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lp-header-wrap">
+        <header class="lp-header">
+            <a href="/" class="lp-brand">
+                <span class="lp-brand-mark"><img src="/assets/favicon.png" alt="BioNexus"></span>
+                <span class="lp-brand-name">Bio<span>Nexus</span></span>
+            </a>
+
+            <nav class="lp-nav" aria-label="Landing navigation">
+                <a href="#biometrics">Telemetry</a>
+                <a href="#modules">Modules</a>
+                <a href="#cyber-doc">Cyber-Doc</a>
+                <a href="#personalization">Platform</a>
+                <a href="#workflow">Workflow</a>
+            </nav>
+
+            <div class="lp-header-actions">
+                <button type="button" class="lp-theme-btn" id="lp-theme-toggle" title="Switch dark/light theme" aria-label="Switch theme">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                </button>
+                <a href="/login" class="bn-btn bn-btn-sm bn-btn-secondary" id="lp-signin-link">Sign In</a>
+                <a href="/login" class="bn-btn bn-btn-sm bn-btn-primary" id="lp-primary-nav-cta">Open App</a>
+            </div>
+        </header>
+    </div>
+
+    <main class="lp-main">
+
+        <!-- Hero -->
+        <section class="lp-hero">
+            <div class="lp-hero-copy bn-spring-in">
+                <div class="lp-eyebrow">
+                    <span class="lp-eyebrow-dot"></span>
+                    <span>Unified Health &amp; Fitness Workspace</span>
+                </div>
+
+                <h1 class="lp-hero-title">Daily nutrition, training, and clinical clarity <span>in one place.</span></h1>
+
+                <p class="lp-hero-desc">
+                    BioNexus combines TDEE-calibrated calorie budgets, meal photo analysis, split workout logs, 30-day biometric charts, RIA daily coaching, and 5-language Cyber-Doc triage in a fast interface built for mobile and desktop.
+                </p>
+
+                <div class="lp-hero-cta">
+                    <a href="/login" class="bn-btn bn-btn-lg bn-btn-primary" id="lp-hero-cta">
+                        <span id="lp-hero-cta-text">Get Started</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#cyber-doc" class="bn-btn bn-btn-lg bn-btn-secondary">Explore Cyber-Doc</a>
+                </div>
+
+                <div class="lp-hero-facts">
+                    <span class="lp-hero-fact"><i class="fa-solid fa-camera"></i> Vision Food Scanner</span>
+                    <span class="lp-hero-fact"><i class="fa-solid fa-robot"></i> RIA Health Bot</span>
+                    <span class="lp-hero-fact"><i class="fa-solid fa-user-doctor"></i> 5-Language Cyber-Doc</span>
+                    <span class="lp-hero-fact"><i class="fa-solid fa-chart-line"></i> 30-Day Analytics</span>
+                </div>
+            </div>
+
+            <div class="lp-preview-stage bn-spring-in" style="animation-delay: 60ms;">
+                <div class="lp-preview-tabs" role="tablist" aria-label="Application screens">
+                    <button type="button" class="lp-preview-tab active" data-screen="dashboard">Overview</button>
+                    <button type="button" class="lp-preview-tab" data-screen="diet">Nutrition</button>
+                    <button type="button" class="lp-preview-tab" data-screen="workout">Workout</button>
+                    <button type="button" class="lp-preview-tab" data-screen="analytics">Analytics</button>
+                </div>
+
+                <div class="lp-preview-frame">
+                    <img id="lp-preview-img" class="lp-preview-img" src="/assets/dashboard.png" alt="BioNexus Dashboard screen preview">
+                    <div class="lp-preview-badge">
+                        <span class="lp-preview-badge-dot"></span>
+                        <span id="lp-preview-pill-text">Daily Targets Synced</span>
+                    </div>
+                </div>
+
+                <div class="lp-preview-footer">
+                    <div class="lp-preview-caption" id="lp-preview-caption">
+                        <strong>Daily Overview</strong> — Live calorie ring, protein/carbs/fats balance, 1-tap water &amp; step logging.
+                    </div>
+                    <a href="/dashboard" class="bn-btn bn-btn-sm bn-btn-secondary">Open</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Biometric Telemetry Rings + Animated RIA Health Bot ("bo" graphic) -->
+        <section id="biometrics">
+            <div class="lp-section-head lp-reveal">
+                <span class="lp-section-kicker">Biometrics &amp; Assistant</span>
+                <h2 class="lp-section-title">Living activity rings paired with your RIA Health Bot.</h2>
+                <p class="lp-section-sub">Monitor daily movement, calories, hydration, sleep, mood, and resting heart rate while RIA answers nutrition and recovery questions right inside the dashboard.</p>
+            </div>
+
+            <div class="lp-bio-strip">
+                <!-- Animated Concentric Biometric Rings + ECG -->
+                <div class="lp-bio-card lp-reveal" id="lp-bio-card">
+                    <div class="lp-bio-top">
+                        <div class="lp-bio-rings-wrap">
+                            <svg class="lp-bio-rings-svg" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="lp-bio-ring-track" cx="60" cy="60" r="50" stroke-width="8"></circle>
+                                <circle class="lp-bio-ring-fill" id="lp-ring-cal" cx="60" cy="60" r="50" stroke="var(--accent-color)" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                                <circle class="lp-bio-ring-track" cx="60" cy="60" r="39" stroke-width="7"></circle>
+                                <circle class="lp-bio-ring-fill" id="lp-ring-steps" cx="60" cy="60" r="39" stroke="var(--accent-green)" stroke-width="7" stroke-dasharray="245.04" stroke-dashoffset="245.04"></circle>
+                                <circle class="lp-bio-ring-track" cx="60" cy="60" r="29" stroke-width="6.5"></circle>
+                                <circle class="lp-bio-ring-fill" id="lp-ring-water" cx="60" cy="60" r="29" stroke="var(--accent-purple)" stroke-width="6.5" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
+                            </svg>
+                            <div class="lp-bio-center">
+                                <strong id="lp-bio-cal-num">0</strong>
+                                <span>kcal goal</span>
+                            </div>
+                        </div>
+
+                        <div class="lp-bio-metrics-copy">
+                            <h3>Concentric Activity &amp; Macro Rings</h3>
+                            <p>Calories, daily step goal progress, and hydration combine into nested rings with detailed check-ins for sleep, mood, energy (1–5), body weight, and heart rate.</p>
+                        </div>
+                    </div>
+
+                    <div class="lp-bio-ecg-box">
+                        <div class="lp-bio-ecg-meta">
+                            <span>Detailed Check-In Rhythm</span>
+                            <strong>68 bpm · 7.5h sleep · Good mood</strong>
+                        </div>
+                        <svg class="lp-ecg-graphic" viewBox="0 0 150 32" aria-hidden="true">
+                            <polyline points="2,18 24,18 32,12 40,22 48,18 68,18 75,23 82,4 89,29 96,15 104,18 148,18"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Animated RIA Bot Mascot Widget -->
+                <div class="lp-ria-card lp-reveal" style="--lp-delay: 70ms;">
+                    <div class="lp-ria-stage">
+                        <div class="lp-ria-bot-wrap" aria-hidden="true">
+                            <div class="lp-bot-antenna"></div>
+                            <div class="lp-bot-head">
+                                <div class="lp-bot-face">
+                                    <div class="lp-bot-eye left"></div>
+                                    <div class="lp-bot-eye right"></div>
+                                    <div class="lp-bot-mouth"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lp-ria-copy">
+                            <h3>RIA Assistant &amp; Nutrition Coach</h3>
+                            <p>Built-in AI coach accessible from Dashboard and Nutrition via text or voice mic.</p>
+                        </div>
+                    </div>
+
+                    <div class="lp-ria-bubble">
+                        <div class="lp-ria-bubble-text" id="lp-ria-demo-reply">
+                            Ask RIA for high-protein meal swaps, post-workout recovery timing, or hydration pacing.
+                        </div>
+                        <div class="lp-ria-prompt-row" aria-label="Sample RIA prompts">
+                            <button type="button" class="lp-mini-pill-btn active" data-ria="protein">Protein ideas</button>
+                            <button type="button" class="lp-mini-pill-btn" data-ria="sleep">Sleep recovery</button>
+                            <button type="button" class="lp-mini-pill-btn" data-ria="hydration">Hydration tip</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modules Bento -->
+        <section id="modules">
+            <div class="lp-section-head lp-reveal">
+                <span class="lp-section-kicker">Core Modules</span>
+                <h2 class="lp-section-title">Interactive tracking across nutrition, training, and trends.</h2>
+                <p class="lp-section-sub">Every screen in BioNexus is purpose-built for fast logging on mobile and rich multi-column clarity on desktop.</p>
+            </div>
+
+            <div class="lp-bento">
+                <!-- Nutrition & AI Food Scanner -->
+                <article class="lp-module-card lp-span-7 lp-reveal">
+                    <div class="lp-mod-top">
+                        <div class="lp-mod-icon" style="color: var(--accent-orange); background: rgba(255,159,10,0.12); border-color: rgba(255,159,10,0.24);">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <h3>Nutrition &amp; AI Food Scanner</h3>
+                        <p>
+                            Capture a camera shot or upload from your gallery. Groq Vision AI identifies regional Indian and global dishes and estimates calories, macros, fiber, sugar, and a 1–10 health rating.
+                        </p>
+
+                        <div class="lp-scan-demo">
+                            <div class="lp-scan-plate" aria-hidden="true">
+                                <i class="fa-solid fa-bowl-food" style="font-size: 1.75rem; color: var(--accent-orange);"></i>
+                                <div class="lp-scan-plate-beam"></div>
+                            </div>
+                            <div class="lp-scan-result-meta">
+                                <div class="lp-scan-result-head">
+                                    <strong>Paneer Tikka · 320 kcal</strong>
+                                    <span class="lp-scan-score">Health 8/10</span>
+                                </div>
+                                <div class="lp-macro-demo">
+                                    <div class="lp-macro-stat">
+                                        <span>Protein</span>
+                                        <strong>20g</strong>
+                                        <div class="lp-bar"><i style="width: 78%; background: var(--accent-purple);"></i></div>
+                                    </div>
+                                    <div class="lp-macro-stat">
+                                        <span>Carbs</span>
+                                        <strong>10g</strong>
+                                        <div class="lp-bar"><i style="width: 45%; background: var(--accent-color);"></i></div>
+                                    </div>
+                                    <div class="lp-macro-stat">
+                                        <span>Fats</span>
+                                        <strong>22g</strong>
+                                        <div class="lp-bar"><i style="width: 68%; background: var(--accent-orange);"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="lp-mod-list">
+                        <li><i class="fa-solid fa-check"></i> Camera &amp; gallery photo compression</li>
+                        <li><i class="fa-solid fa-check"></i> Curated Indian &amp; global food database</li>
+                        <li><i class="fa-solid fa-check"></i> Quick presets, custom meals &amp; delete</li>
+                        <li><i class="fa-solid fa-check"></i> Daily RIA diet warning &amp; meal chat</li>
+                    </ul>
+                </article>
+
+                <!-- Daily Activity + Live Interactive Tap Demo -->
+                <article class="lp-module-card lp-span-5 lp-reveal" style="--lp-delay: 60ms;">
+                    <div class="lp-mod-top">
+                        <div class="lp-mod-icon">
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+                        <h3>1-Tap Hydration &amp; Step Logs</h3>
+                        <p>
+                            Log water and steps directly from the dashboard with a single tap, or open Detailed Check-In to record sleep, mood, weight, and heart rate.
+                        </p>
+
+                        <div class="lp-quick-demo">
+                            <div class="lp-quick-demo-row">
+                                <div class="lp-quick-demo-val"><span id="lp-demo-water">2.00</span> <small>L water</small></div>
+                                <div style="display:flex;gap:6px;">
+                                    <button type="button" class="lp-mini-pill-btn" id="lp-add-water-btn">+250ml</button>
+                                </div>
+                            </div>
+                            <div class="lp-bar"><i id="lp-demo-water-bar" style="width: 67%; background: var(--accent-color); transition: width 0.3s ease;"></i></div>
+                            <div class="lp-quick-demo-row" style="padding-top: 2px;">
+                                <div class="lp-quick-demo-val"><span id="lp-demo-steps">6,500</span> <small>steps</small></div>
+                                <button type="button" class="lp-mini-pill-btn" id="lp-add-steps-btn">+1k steps</button>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="lp-mod-list">
+                        <li><i class="fa-solid fa-check"></i> +250ml / +500ml &amp; +1k / +2.5k quick taps</li>
+                        <li><i class="fa-solid fa-check"></i> Pre-filled daily metrics &amp; notes modal</li>
+                    </ul>
+                </article>
+
+                <!-- Workout Tracker + Interactive Move Checklist -->
+                <article class="lp-module-card lp-span-5 lp-reveal">
+                    <div class="lp-mod-top">
+                        <div class="lp-mod-icon" style="color: var(--accent-green); background: rgba(48,209,88,0.12); border-color: rgba(48,209,88,0.24);">
+                            <i class="fa-solid fa-dumbbell"></i>
+                        </div>
+                        <h3>Structured Workout Logs</h3>
+                        <p>
+                            Run split plans or AI focus sessions, customize sets/reps/weights, add custom moves, and track rest intervals.
+                        </p>
+
+                        <div class="lp-wo-demo">
+                            <div class="lp-wo-mini-ring">
+                                <svg viewBox="0 0 60 60" aria-hidden="true">
+                                    <circle cx="30" cy="30" r="24" fill="none" stroke="var(--track-bg)" stroke-width="5"></circle>
+                                    <circle id="lp-wo-arc" cx="30" cy="30" r="24" fill="none" stroke="var(--accent-green)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="75.4" style="transition: stroke-dashoffset 0.4s var(--spring-snappy);"></circle>
+                                </svg>
+                                <span id="lp-wo-pct">50%</span>
+                            </div>
+                            <div class="lp-wo-moves">
+                                <button type="button" class="lp-wo-move-pill done" data-wo-toggle>
+                                    <span>Incline Bench · 4×8</span>
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </button>
+                                <button type="button" class="lp-wo-move-pill" data-wo-toggle>
+                                    <span>Shoulder Press · 3×10</span>
+                                    <i class="fa-regular fa-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="lp-mod-list">
+                        <li><i class="fa-solid fa-check"></i> Muscle-group AI routine generator</li>
+                        <li><i class="fa-solid fa-check"></i> Custom exercise adder &amp; rest timer</li>
+                    </ul>
+                </article>
+
+                <!-- Multi-Range Analytics + Morphing Range Demo -->
+                <article class="lp-module-card lp-span-7 lp-reveal" style="--lp-delay: 60ms;">
+                    <div class="lp-mod-top">
+                        <div class="lp-mod-icon" style="color: var(--accent-purple); background: rgba(191,90,242,0.12); border-color: rgba(191,90,242,0.24);">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3>7, 14 &amp; 30-Day Health Analytics</h3>
+                        <p>
+                            Inspect trends across 8 dedicated charts: Calorie Intake, Workout Volume, Steps, Sleep Pattern, Water Intake, Carbohydrates, Protein, and Fats — alongside active streak and peak day metrics.
+                        </p>
+
+                        <div class="lp-analytics-demo">
+                            <div class="lp-analytics-demo-head">
+                                <span style="font-size: 0.78rem; font-weight: 650; color: var(--text-primary);">Calorie &amp; Volume Rhythm</span>
+                                <div style="display:flex;gap:4px;">
+                                    <button type="button" class="lp-mini-pill-btn active" data-range-demo="7">7D</button>
+                                    <button type="button" class="lp-mini-pill-btn" data-range-demo="14">14D</button>
+                                    <button type="button" class="lp-mini-pill-btn" data-range-demo="30">30D</button>
+                                </div>
+                            </div>
+                            <div class="lp-bars-stage" id="lp-bars-stage" aria-hidden="true">
+                                <div class="lp-chart-bar" style="transform: scaleY(0.55);"></div>
+                                <div class="lp-chart-bar" style="transform: scaleY(0.82);"></div>
+                                <div class="lp-chart-bar" style="transform: scaleY(0.68);"></div>
+                                <div class="lp-chart-bar" style="transform: scaleY(0.95);"></div>
+                                <div class="lp-chart-bar" style="transform: scaleY(0.74);"></div>
+                                <div class="lp-chart-bar" style="transform: scaleY(0.88);"></div>
+                                <div class="lp-chart-bar" style="transform: scaleY(0.62);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="lp-mod-list">
+                        <li><i class="fa-solid fa-check"></i> Instant 7D / 14D / 30D aggregation</li>
+                        <li><i class="fa-solid fa-check"></i> 8 interactive Chart.js canvases</li>
+                        <li><i class="fa-solid fa-check"></i> Active streak &amp; average KPIs</li>
+                        <li><i class="fa-solid fa-check"></i> Peak day &amp; total water highlights</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- Cyber-Doc AI Interactive Spotlight -->
+        <section id="cyber-doc">
+            <div class="lp-cyberdoc-panel lp-reveal">
+                <div>
+                    <div class="lp-cd-header-graphic">
+                        <div class="lp-cd-orbit-badge">
+                            <svg class="lp-cd-orbit-ring" viewBox="0 0 60 60" aria-hidden="true">
+                                <circle cx="30" cy="30" r="27" fill="none" stroke="rgba(var(--accent-rgb), 0.45)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="55 120"></circle>
+                            </svg>
+                            <i class="fa-solid fa-staff-snake"></i>
+                        </div>
+                        <div class="lp-cd-voice-pill">
+                            <span class="lp-cd-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+                            <span id="lp-cd-voice-label">Voice + Whisper Ready</span>
+                        </div>
+                    </div>
+
+                    <span class="lp-section-kicker">Clinical Assistant</span>
+                    <h2 class="lp-section-title" style="margin-top: 6px;">Cyber-Doc AI with voice &amp; 5-language consultation history.</h2>
+                    <p class="lp-section-sub" style="margin-top: 10px;">
+                        Speak or type symptoms in your preferred language. Cyber-Doc formats guidance into clear clinical blocks — Diagnosis Overview, Medicine Notes, Diet &amp; Rest, Red Flags, and Disclaimer — while saving consultations by session phase (New, In Progress, Diagnosis, Complete). Tap a language below to preview:
+                    </p>
+
+                    <div class="lp-lang-pills" role="tablist" aria-label="Preview Cyber-Doc languages">
+                        <button type="button" class="lp-lang-pill active" data-cd-lang="english">English</button>
+                        <button type="button" class="lp-lang-pill" data-cd-lang="hindi">हिन्दी (Hindi)</button>
+                        <button type="button" class="lp-lang-pill" data-cd-lang="bengali">বাংলা (Bengali)</button>
+                        <button type="button" class="lp-lang-pill" data-cd-lang="bhojpuri">भोजपुरी (Bhojpuri)</button>
+                        <button type="button" class="lp-lang-pill" data-cd-lang="gujarati">ગુજરાતી (Gujarati)</button>
+                    </div>
+
+                    <div style="margin-top: 18px;">
+                        <a href="/cyber-doc" class="bn-btn bn-btn-secondary">Open Cyber-Doc AI <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+
+                <div class="lp-triage-preview" id="lp-cd-preview" aria-label="Interactive Cyber-Doc consultation preview">
+                    <div class="lp-triage-bubble-user" id="lp-cd-user-msg">
+                        Mild sore throat and fatigue since yesterday evening.
+                    </div>
+                    <div class="lp-triage-bubble-bot">
+                        <span class="lp-triage-tag" style="color: var(--accent-text);" id="lp-cd-h1">DIAGNOSIS OVERVIEW</span>
+                        <span id="lp-cd-b1">Consistent with early upper-respiratory irritation. Track body temperature and hydration over the next 24 hours.</span>
+                        <span class="lp-triage-tag" style="color: var(--accent-orange); margin-top: 4px;" id="lp-cd-h2">DIET &amp; REST</span>
+                        <span id="lp-cd-b2">Warm fluids, light home meals, and salt-water gargles help soothe throat discomfort.</span>
+                        <span class="lp-triage-tag" style="color: var(--danger-red); margin-top: 4px;" id="lp-cd-h3">RED FLAGS</span>
+                        <span id="lp-cd-b3">Seek urgent clinical care for high persistent fever, chest pain, or difficulty breathing.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BMI, Themes & Security Details -->
+        <section id="personalization">
+            <div class="lp-section-head lp-reveal">
+                <span class="lp-section-kicker">Profile &amp; Platform</span>
+                <h2 class="lp-section-title">Calibrated to your body metrics, appearance, and privacy.</h2>
+            </div>
+
+            <div class="lp-details-grid">
+                <article class="lp-detail-card lp-reveal">
+                    <div>
+                        <h3>BMI Scale &amp; Daily Targets</h3>
+                        <p>Onboarding computes your personalized calorie allowance, protein/carbs/fat grams, hydration goal, and BMI range gauge automatically — adjustable anytime from Settings.</p>
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-secondary);font-weight:600;">
+                            <span>Sample BMI 21.8</span>
+                            <span style="color:var(--accent-green);">Healthy Weight</span>
+                        </div>
+                        <div class="lp-bmi-bar" aria-hidden="true"><div class="lp-bmi-dot"></div></div>
+                    </div>
+                </article>
+
+                <article class="lp-detail-card lp-reveal" style="--lp-delay: 60ms;">
+                    <div>
+                        <h3>Live Theme &amp; Accent Picker</h3>
+                        <p>Switch between Dark, Light, or System themes and 6 accent palettes across every screen. Try switching accents live right now:</p>
+                    </div>
+                    <div class="lp-swatch-row" aria-label="Try BioNexus accent colors">
+                        <button type="button" class="lp-swatch-btn" data-accent="cyan" style="background:#06b6d4;" title="Ocean Cyan" aria-label="Ocean Cyan"></button>
+                        <button type="button" class="lp-swatch-btn" data-accent="purple" style="background:#a855f7;" title="Iris Purple" aria-label="Iris Purple"></button>
+                        <button type="button" class="lp-swatch-btn" data-accent="green" style="background:#22c55e;" title="Vitality Green" aria-label="Vitality Green"></button>
+                        <button type="button" class="lp-swatch-btn" data-accent="orange" style="background:#f97316;" title="Solar Orange" aria-label="Solar Orange"></button>
+                        <button type="button" class="lp-swatch-btn" data-accent="pink" style="background:#ec4899;" title="Coral Rose" aria-label="Coral Rose"></button>
+                        <button type="button" class="lp-swatch-btn" data-accent="blue" style="background:#3b82f6;" title="Sapphire Blue" aria-label="Sapphire Blue"></button>
+                    </div>
+                </article>
+
+                <article class="lp-detail-card lp-reveal" style="--lp-delay: 120ms;">
+                    <div>
+                        <h3>Authentication &amp; Cloud Sync</h3>
+                        <p>Built on FastAPI, asynchronous MongoDB Atlas (Motor), bcrypt password hashing, JWT tokens, and Google OAuth for continuous multi-device sync.</p>
+                    </div>
+                    <div class="lp-stack-chips">
+                        <span class="lp-stack-chip">JWT Auth</span>
+                        <span class="lp-stack-chip">Google OAuth</span>
+                        <span class="lp-stack-chip">FastAPI</span>
+                        <span class="lp-stack-chip">MongoDB</span>
+                        <span class="lp-stack-chip">Groq AI</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section id="workflow">
+            <div class="lp-section-head lp-reveal">
+                <span class="lp-section-kicker">Workflow</span>
+                <h2 class="lp-section-title">From quick setup to consistent daily rhythm.</h2>
+            </div>
+
+            <div class="lp-steps">
+                <div class="lp-step-card lp-reveal">
+                    <span class="lp-step-num">STEP 01</span>
+                    <h3>Calculate Your Baseline</h3>
+                    <p>Sign in with email or Google and complete the 9-step onboarding to compute daily calorie, protein, carb, fat, and hydration targets.</p>
+                </div>
+                <div class="lp-step-card lp-reveal" style="--lp-delay: 60ms;">
+                    <span class="lp-step-num">STEP 02</span>
+                    <h3>Log Meals &amp; Training Fast</h3>
+                    <p>Use 1-tap water and step increments, scan meal photos in seconds, and track sets and weights during workouts cleanly on mobile.</p>
+                </div>
+                <div class="lp-step-card lp-reveal" style="--lp-delay: 120ms;">
+                    <span class="lp-step-num">STEP 03</span>
+                    <h3>Inspect Trends &amp; Triage</h3>
+                    <p>Review 7D/14D/30D analytics charts, check your BMI profile, and start voice or text consultations in Cyber-Doc anytime.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Closing CTA -->
+        <section class="lp-closing-cta lp-reveal">
+            <div>
+                <h2>Ready to open your workspace?</h2>
+                <p>Sign in to sync your meals, workouts, analytics, and Cyber-Doc sessions across mobile and desktop.</p>
+            </div>
+            <div class="lp-closing-actions">
+                <a href="/login" class="bn-btn bn-btn-lg bn-btn-primary" id="lp-bottom-cta">Sign In / Create Account</a>
+                <a href="/dashboard" class="bn-btn bn-btn-lg bn-btn-secondary">Dashboard</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="lp-footer">
+        <div class="lp-footer-inner">
+            <span>BioNexus Personal Health Tracker</span>
+            <nav class="lp-footer-links" aria-label="Footer navigation">
+                <a href="/login">Sign In</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/diet">Nutrition</a>
+                <a href="/workout">Workout</a>
+                <a href="/stats">Analytics</a>
+                <a href="/cyber-doc">Cyber-Doc</a>
+                <a href="/intro">Splash</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            // 1. Adapt CTA if session exists
+            const hasToken = !!localStorage.getItem('bionexus_token');
+            if (hasToken) {
+                const navCta = document.getElementById('lp-primary-nav-cta');
+                const heroCta = document.getElementById('lp-hero-cta');
+                const heroCtaText = document.getElementById('lp-hero-cta-text');
+                const signInLink = document.getElementById('lp-signin-link');
+                const bottomCta = document.getElementById('lp-bottom-cta');
+                if (navCta) { navCta.href = '/dashboard'; navCta.textContent = 'Dashboard'; }
+                if (heroCta) { heroCta.href = '/dashboard'; }
+                if (heroCtaText) { heroCtaText.textContent = 'Open Dashboard'; }
+                if (signInLink) { signInLink.style.display = 'none'; }
+                if (bottomCta) { bottomCta.href = '/dashboard'; bottomCta.textContent = 'Open Dashboard'; }
+            }
+
+            // 2. Scroll Reveal Observer + Biometric Ring Trigger (zero per-scroll computation)
+            const bioCard = document.getElementById('lp-bio-card');
+            let bioAnimated = false;
+            function fillBioRings() {
+                if (bioAnimated) return;
+                bioAnimated = true;
+                const rCal = document.getElementById('lp-ring-cal');
+                const rSteps = document.getElementById('lp-ring-steps');
+                const rWater = document.getElementById('lp-ring-water');
+                const calNum = document.getElementById('lp-bio-cal-num');
+                if (rCal) rCal.style.strokeDashoffset = String(314.16 * (1 - 0.78));
+                if (rSteps) rSteps.style.strokeDashoffset = String(245.04 * (1 - 0.84));
+                if (rWater) rWater.style.strokeDashoffset = String(182.21 * (1 - 0.72));
+                if (calNum && window.BioNexusMotion && window.BioNexusMotion.animateNumber) {
+                    window.BioNexusMotion.animateNumber(calNum, 2150, { duration: 600 });
+                } else if (calNum) {
+                    calNum.textContent = '2,150';
+                }
+            }
+
+            const reveals = document.querySelectorAll('.lp-reveal');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            if (entry.target === bioCard) fillBioRings();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.14 });
+                reveals.forEach(el => observer.observe(el));
+            } else {
+                reveals.forEach(el => el.classList.add('is-visible'));
+                fillBioRings();
+            }
+
+            // 3. Light/Dark Toggle & Accent Swatches
+            const themeBtn = document.getElementById('lp-theme-toggle');
+            if (themeBtn && window.BioNexusTheme) {
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+                    const nextMode = current === 'dark' ? 'light' : 'dark';
+                    const accent = localStorage.getItem('bionexus_theme_accent') || 'cyan';
+                    localStorage.setItem('bionexus_theme_mode', nextMode);
+                    window.BioNexusTheme.apply(accent, nextMode);
+                });
+            }
+
+            const swatches = document.querySelectorAll('.lp-swatch-btn');
+            const activeAccent = localStorage.getItem('bionexus_theme_accent') || 'cyan';
+            swatches.forEach(btn => {
+                if (btn.dataset.accent === activeAccent) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    const accent = btn.dataset.accent;
+                    const mode = localStorage.getItem('bionexus_theme_mode') || 'dark';
+                    localStorage.setItem('bionexus_theme_accent', accent);
+                    if (window.BioNexusTheme) window.BioNexusTheme.apply(accent, mode);
+                    swatches.forEach(b => b.classList.toggle('active', b === btn));
+                });
+            });
+
+            // 4. Interactive Hero Preview Tabs
+            const screenData = {
+                dashboard: {
+                    src: '/assets/dashboard.png',
+                    alt: 'BioNexus Dashboard overview preview',
+                    pill: 'Daily Targets Synced',
+                    caption: '<strong>Daily Overview</strong> — Live calorie ring, protein/carbs/fats balance, 1-tap water &amp; step logging.'
+                },
+                diet: {
+                    src: '/assets/diet.png',
+                    alt: 'BioNexus AI Food Scanner and Nutrition log preview',
+                    pill: 'Vision Meal Scanner',
+                    caption: '<strong>Nutrition &amp; AI Scanner</strong> — Instant meal photo recognition, curated search, and daily macro totals.'
+                },
+                workout: {
+                    src: '/assets/workout.png',
+                    alt: 'BioNexus Workout Tracker preview',
+                    pill: 'Live Set Tracking',
+                    caption: '<strong>Workout Planner</strong> — Interactive completion ring, set/weight editor, custom exercises, and rest timer.'
+                },
+                analytics: {
+                    src: '/assets/analytics.png',
+                    alt: 'BioNexus Multi-range Analytics charts preview',
+                    pill: '7D · 14D · 30D Charts',
+                    caption: '<strong>7D / 14D / 30D Analytics</strong> — Calorie intake, workout volume, sleep, steps, water, and macro trends.'
+                }
+            };
+
+            const previewImg = document.getElementById('lp-preview-img');
+            const previewCaption = document.getElementById('lp-preview-caption');
+            const previewPill = document.getElementById('lp-preview-pill-text');
+            document.querySelectorAll('.lp-preview-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const item = screenData[tab.dataset.screen];
+                    if (!item || !previewImg) return;
+                    document.querySelectorAll('.lp-preview-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    previewImg.style.opacity = '0.35';
+                    previewImg.style.transform = 'scale(0.99)';
+                    setTimeout(() => {
+                        previewImg.src = item.src;
+                        previewImg.alt = item.alt;
+                        if (previewPill) previewPill.textContent = item.pill;
+                        if (previewCaption) previewCaption.innerHTML = item.caption;
+                        previewImg.style.opacity = '1';
+                        previewImg.style.transform = 'scale(1)';
+                    }, 110);
+                });
+            });
+
+            // 5. Interactive RIA Coach Sample Replies
+            const riaReplies = {
+                protein: 'Try 150g grilled paneer tikka, 2 boiled eggs with dal, or Greek yogurt + roasted chana to add ~28g protein cleanly.',
+                sleep: 'Aim for 7.5–8 hours of sleep; keep dinner 2 hours before bed and log your morning energy score on Dashboard.',
+                hydration: 'Pair +250ml water after every meal and workout set — tap the dashboard quick pill to update your ring instantly.'
+            };
+            const riaReplyEl = document.getElementById('lp-ria-demo-reply');
+            document.querySelectorAll('[data-ria]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const text = riaReplies[btn.dataset.ria];
+                    if (!text || !riaReplyEl) return;
+                    document.querySelectorAll('[data-ria]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    riaReplyEl.style.opacity = '0.25';
+                    riaReplyEl.style.transform = 'translate3d(0, 4px, 0)';
+                    setTimeout(() => {
+                        riaReplyEl.textContent = text;
+                        riaReplyEl.style.opacity = '1';
+                        riaReplyEl.style.transform = 'translate3d(0, 0, 0)';
+                    }, 120);
+                });
+            });
+
+            // 6. Interactive 1-Tap Hydration & Steps Micro Demo
+            let demoWater = 2.0;
+            let demoSteps = 6500;
+            const waterEl = document.getElementById('lp-demo-water');
+            const waterBar = document.getElementById('lp-demo-water-bar');
+            const stepsEl = document.getElementById('lp-demo-steps');
+            const addWaterBtn = document.getElementById('lp-add-water-btn');
+            const addStepsBtn = document.getElementById('lp-add-steps-btn');
+
+            if (addWaterBtn && waterEl && waterBar) {
+                addWaterBtn.addEventListener('click', () => {
+                    demoWater = demoWater >= 3.25 ? 1.5 : +(demoWater + 0.25).toFixed(2);
+                    waterEl.textContent = demoWater.toFixed(2);
+                    waterBar.style.width = Math.min((demoWater / 3.0) * 100, 100) + '%';
+                });
+            }
+            if (addStepsBtn && stepsEl) {
+                addStepsBtn.addEventListener('click', () => {
+                    demoSteps = demoSteps >= 11500 ? 4500 : demoSteps + 1000;
+                    if (window.BioNexusMotion && window.BioNexusMotion.animateNumber) {
+                        window.BioNexusMotion.animateNumber(stepsEl, demoSteps, { duration: 280 });
+                    } else {
+                        stepsEl.textContent = demoSteps.toLocaleString();
+                    }
+                });
+            }
+
+            // 7. Interactive Workout Checklist Mini Ring
+            const woArc = document.getElementById('lp-wo-arc');
+            const woPct = document.getElementById('lp-wo-pct');
+            const woToggles = document.querySelectorAll('[data-wo-toggle]');
+            woToggles.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btn.classList.toggle('done');
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.className = btn.classList.contains('done')
+                            ? 'fa-solid fa-circle-check'
+                            : 'fa-regular fa-circle';
+                    }
+                    const doneCount = document.querySelectorAll('[data-wo-toggle].done').length;
+                    const pct = Math.round((doneCount / woToggles.length) * 100);
+                    if (woArc) woArc.style.strokeDashoffset = String(150.8 * (1 - pct / 100));
+                    if (woPct) woPct.textContent = pct + '%';
+                });
+            });
+
+            // 8. Interactive Analytics Range Morph Bars
+            const barProfiles = {
+                7:  [0.55, 0.82, 0.68, 0.95, 0.74, 0.88, 0.62],
+                14: [0.72, 0.64, 0.90, 0.78, 0.96, 0.70, 0.85],
+                30: [0.48, 0.66, 0.79, 0.88, 0.84, 0.94, 0.98]
+            };
+            const bars = document.querySelectorAll('#lp-bars-stage .lp-chart-bar');
+            document.querySelectorAll('[data-range-demo]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const vals = barProfiles[btn.dataset.rangeDemo];
+                    if (!vals) return;
+                    document.querySelectorAll('[data-range-demo]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    bars.forEach((bar, i) => {
+                        if (vals[i] !== undefined) bar.style.transform = `scaleY(${vals[i]})`;
+                    });
+                });
+            });
+
+            // 9. Interactive 5-Language Cyber-Doc Consultation Preview
+            const cdSamples = {
+                english: {
+                    voice: 'Listening in English...',
+                    user: 'Mild sore throat and fatigue since yesterday evening.',
+                    h1: 'DIAGNOSIS OVERVIEW',
+                    b1: 'Consistent with early upper-respiratory irritation. Monitor temperature and hydration over 24 hours.',
+                    h2: 'DIET & REST',
+                    b2: 'Warm fluids, light meals, and warm salt-water gargles soothe throat discomfort.',
+                    h3: 'RED FLAGS',
+                    b3: 'Seek urgent care for high persistent fever, chest pain, or breathing difficulty.'
+                },
+                hindi: {
+                    voice: 'हिन्दी में सुन रहा है...',
+                    user: 'कल शाम से हल्का गला खराब और थकान महसूस हो रही है।',
+                    h1: 'निदान सारांश',
+                    b1: 'यह शुरुआती वायरल या गले के संक्रमण का संकेत हो सकता है। अगले 24 घंटे तापमान पर ध्यान दें।',
+                    h2: 'आहार और आराम',
+                    b2: 'गुनगुना पानी, हल्का भोजन और नमक के पानी के गरारे आराम दे सकते हैं।',
+                    h3: 'चेतावनी संकेत',
+                    b3: 'तेज बुखार, सीने में दर्द या सांस लेने में दिक्कत होने पर तुरंत डॉक्टर से मिलें।'
+                },
+                bengali: {
+                    voice: 'বাংলায় শুনছে...',
+                    user: 'গতকাল সন্ধ্যা থেকে হালকা গলা ব্যথা ও ক্লান্তি লাগছে।',
+                    h1: 'রোগ নির্ণয়',
+                    b1: 'এটি প্রাথমিক শ্বাসনালীর সংক্রমণের লক্ষণ হতে পারে। আগামী ২৪ ঘণ্টা জ্বর ও বিশ্রাম পর্যবেক্ষণ করুন।',
+                    h2: 'খাদ্য ও বিশ্রাম',
+                    b2: 'হালকা গরম জল, সহজপাচ্য খাবার ও লবণ-জলে গার্গল করলে উপকার পাবেন।',
+                    h3: 'সতর্কতা',
+                    b3: 'তীব্র জ্বর, বুক ব্যথা বা শ্বাসকষ্ট হলে দ্রুত চিকিৎসকের পরামর্শ নিন।'
+                },
+                bhojpuri: {
+                    voice: 'भोजपुरी में सुन रहल बा...',
+                    user: 'काल साँझ से हल्का गला खराब आ थकान लागत बा।',
+                    h1: 'निदान सारांश',
+                    b1: 'ई शुरुआती मौसम बदलला या वायरल असर हो सकेला। 24 घंटा आराम आ बुखार पर ध्यान दीं।',
+                    h2: 'आहार आ आराम',
+                    b2: 'गुनगुना पानी, हल्का खाना आ नून वाला पानी से गरारा करीं।',
+                    h3: 'सावधानी',
+                    b3: 'तेज बुखार या सांस लेबे में दिक्कत होखे त तुरंत डॉक्टर के देखाईं।'
+                },
+                gujarati: {
+                    voice: 'ગુજરાતીમાં સાંભળી રહ્યું છે...',
+                    user: 'ગઈકાલ સાંજથી હળવું ગળું દુખે છે અને થાક લાગે છે.',
+                    h1: 'નિદાન સારાંશ',
+                    b1: 'આ પ્રાથમિક વાયરલ અસર હોઈ શકે છે. આગામી 24 કલાક તાવ અને આરામનું ધ્યાન રાખો.',
+                    h2: 'આહાર અને આરામ',
+                    b2: 'હૂંફાળું પાણી, હળવો ખોરાક અને મીઠાના પાણીના કોગળા રાહત આપશે.',
+                    h3: 'ચેતવણી',
+                    b3: 'વધુ તાવ, છાતીમાં દુખાવો કે શ્વાસ લેવામાં તકલીફ હોય તો તાત્કાલિક ડોક્ટરની સલાહ લો.'
+                }
+            };
+
+            const cdPreview = document.getElementById('lp-cd-preview');
+            const cdVoice = document.getElementById('lp-cd-voice-label');
+            const cdUser = document.getElementById('lp-cd-user-msg');
+            const cdH1 = document.getElementById('lp-cd-h1');
+            const cdB1 = document.getElementById('lp-cd-b1');
+            const cdH2 = document.getElementById('lp-cd-h2');
+            const cdB2 = document.getElementById('lp-cd-b2');
+            const cdH3 = document.getElementById('lp-cd-h3');
+            const cdB3 = document.getElementById('lp-cd-b3');
+
+            document.querySelectorAll('[data-cd-lang]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = cdSamples[btn.dataset.cdLang];
+                    if (!item || !cdPreview) return;
+                    document.querySelectorAll('[data-cd-lang]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    cdPreview.style.opacity = '0.35';
+                    cdPreview.style.transform = 'translate3d(0, 6px, 0)';
+                    setTimeout(() => {
+                        if (cdVoice) cdVoice.textContent = item.voice;
+                        if (cdUser) cdUser.textContent = item.user;
+                        if (cdH1) cdH1.textContent = item.h1;
+                        if (cdB1) cdB1.textContent = item.b1;
+                        if (cdH2) cdH2.textContent = item.h2;
+                        if (cdB2) cdB2.textContent = item.b2;
+                        if (cdH3) cdH3.textContent = item.h3;
+                        if (cdB3) cdB3.textContent = item.b3;
+                        cdPreview.style.opacity = '1';
+                        cdPreview.style.transform = 'translate3d(0, 0, 0)';
+                    }, 120);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

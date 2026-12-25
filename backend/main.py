@@ -141,6 +141,12 @@ app.mount("/js", StaticFiles(directory=os.path.join(FRONTEND_DIR, "js")), name="
 app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIR, "assets")), name="assets")
 
 @app.get("/", tags=["UI Routes"])
+async def serve_landing(): return FileResponse(os.path.join(FRONTEND_DIR, "landing.html"))
+
+@app.get("/landing", tags=["UI Routes"])
+async def serve_landing_alias(): return FileResponse(os.path.join(FRONTEND_DIR, "landing.html"))
+
+@app.get("/intro", tags=["UI Routes"])
 async def serve_intro(): return FileResponse(os.path.join(FRONTEND_DIR, "intro.html"))
 
 @app.get("/login", tags=["UI Routes"])
