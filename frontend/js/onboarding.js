@@ -61,6 +61,9 @@ function updateUI() {
     const progress = (currentStep / totalSteps) * 100;
     if(progressBar) progressBar.style.width = `${progress}%`;
 
+    const stepCounter = document.getElementById('step-counter');
+    if (stepCounter) stepCounter.textContent = `Step ${currentStep} of ${totalSteps}`;
+
     // Show/Hide Back Button
     if (currentStep === 1) {
         if(backBtn) {
@@ -79,9 +82,22 @@ function updateUI() {
         section.classList.remove('active');
         if (parseInt(section.getAttribute('data-step')) === currentStep) {
             section.classList.add('active');
+            const input = section.querySelector('input');
+            if (input) setTimeout(() => input.focus(), 50);
         }
     });
 }
+
+// Allow pressing Enter inside text/number inputs to advance step
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && [1, 5, 6, 7, 8].includes(currentStep)) {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'INPUT') {
+            e.preventDefault();
+            nextStep();
+        }
+    }
+});
 
 /**
  * Standard Next Step (for manual inputs like Name, Age, Height)

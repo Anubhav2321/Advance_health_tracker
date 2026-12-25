@@ -2,264 +2,517 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BioNexus | Setup Profile</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Favicon Link -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>BioNexus | Profile Setup</title>
+    <script src="js/theme-loader.js?v=5.1"></script>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    
+    <link rel="stylesheet" href="css/style.css?v=5.1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-
-        :root {
-            --bg-dark: #0f1115; --surface-dark: #181b21; --surface-light: #22262f;
-            --accent-cyan: #00f3ff; --accent-purple: #9d4edd; --accent-green: #00ff87;
-            --text-primary: #f8f9fa; --text-secondary: #a0a6b1;
-        }
-
         body {
-            background-color: var(--bg-dark); color: var(--text-primary);
-            display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden;
+            padding-bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100dvh;
+            padding: 16px;
         }
 
-        .app-container {
-            width: 100%; max-width: 480px; height: 100vh; display: flex; flex-direction: column;
-            position: relative; background-color: var(--bg-dark);
+        .onboarding-card {
+            width: 100%;
+            max-width: 580px;
+            min-height: calc(100dvh - 32px);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
         }
 
-        /* --- Header & Progress Bar --- */
+        @media (min-width: 768px) {
+            body {
+                padding: 32px 24px;
+            }
+            .onboarding-card {
+                min-height: 600px;
+                max-height: 820px;
+            }
+        }
+
         .top-bar {
-            padding: 20px 24px; display: flex; flex-direction: column; gap: 15px;
-        }
-        .back-btn {
-            background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; text-align: left;
-        }
-        .progress-container {
-            width: 100%; height: 6px; background: var(--surface-light); border-radius: 10px; overflow: hidden;
-        }
-        .progress-bar {
-            height: 100%; width: 11%; /* Starts at step 1 */
-            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
-            transition: width 0.4s ease; border-radius: 10px;
+            padding: 20px 24px 16px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            border-bottom: 1px solid var(--glass-border);
+            background: var(--glass-thin);
         }
 
-        /* --- Step Containers --- */
+        .top-bar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .step-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--pill-active-bg);
+            border: 1px solid var(--glass-border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: var(--track-bg);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 11%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-color));
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 999px;
+        }
+
         .step-wrapper {
-            flex: 1; padding: 10px 24px 40px 24px; display: flex; flex-direction: column;
+            flex: 1;
+            padding: 28px 24px 28px 24px;
+            display: flex;
+            flex-direction: column;
             overflow-y: auto;
         }
-        
-        .step-section {
-            display: none; flex-direction: column; animation: fadeIn 0.4s ease forwards;
-        }
-        .step-section.active { display: flex; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
+        @media (min-width: 768px) {
+            .step-wrapper {
+                padding: 32px 34px;
+            }
+        }
+
+        .step-section {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            animation: stepFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .step-section.active {
+            display: flex;
+        }
+
+        @keyframes stepFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .question-title {
-            font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; color: var(--text-primary);
+            font-size: clamp(1.38rem, 3vw, 1.65rem);
+            font-weight: 750;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+            margin-bottom: 6px;
         }
+
         .question-subtitle {
-            font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 30px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 26px;
         }
 
-        /* --- Inputs & Options --- */
+        .input-with-unit {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
         .input-box {
-            width: 100%; background: var(--surface-dark); border: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-primary); padding: 18px; border-radius: 14px; font-size: 1.1rem;
-            outline: none; transition: 0.3s; margin-bottom: 20px;
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            padding: 16px 18px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .input-box:focus { border-color: var(--accent-cyan); box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); }
 
-        .option-grid { display: flex; flex-direction: column; gap: 14px; }
-        
+        .input-with-unit .input-box {
+            padding-right: 64px;
+            margin-bottom: 0;
+        }
+
+        .input-unit-tag {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--pill-active-bg);
+            padding: 4px 10px;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .input-box:focus {
+            border-color: var(--input-focus-border);
+            background: var(--input-bg-hover);
+            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 11px;
+        }
+
+        @media (min-width: 560px) {
+            .option-grid.two-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+
         .option-card {
-            background: var(--surface-dark); border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 18px; border-radius: 14px; display: flex; align-items: center; gap: 15px;
-            cursor: pointer; transition: 0.3s;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-specular);
+            padding: 15px 16px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.28s var(--spring-bounce);
         }
-        .option-card i { font-size: 1.4rem; color: var(--text-secondary); transition: 0.3s; }
-        .option-card span { font-size: 1rem; font-weight: 500; }
-        
-        .option-card:hover, .option-card.selected {
-            background: rgba(0, 243, 255, 0.05); border-color: var(--accent-cyan);
-            box-shadow: 0 4px 15px rgba(0, 243, 255, 0.15);
+
+        .option-card:active {
+            transform: scale(0.965);
         }
-        .option-card.selected i { color: var(--accent-cyan); }
+
+        .option-card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .option-card i {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .option-card span {
+            font-size: 0.94rem;
+            font-weight: 550;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .option-card:hover {
+            background: var(--pill-active-bg);
+            border-color: var(--glass-border-strong);
+            transform: translateY(-1px);
+        }
+
+        .option-card.selected {
+            background: rgba(var(--accent-rgb), 0.13);
+            border-color: rgba(var(--accent-rgb), 0.45);
+        }
+
+        .option-card.selected .option-card-icon {
+            background: rgba(var(--accent-rgb), 0.18);
+            border-color: rgba(var(--accent-rgb), 0.35);
+        }
+
+        .option-card.selected i {
+            color: var(--accent-text);
+        }
 
         .btn-next {
-            width: 100%; padding: 16px; margin-top: auto; border-radius: 14px; border: none;
-            background: linear-gradient(90deg, var(--accent-cyan), #00b3ff); color: var(--bg-dark);
-            font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3);
-            transition: 0.2s;
+            width: 100%;
+            height: 42px;
+            padding: 0 18px;
+            margin-top: auto;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
+            font-weight: 650;
+            font-size: 0.92rem;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(var(--accent-rgb), 0.18);
+            transition: filter 0.18s ease, transform 0.12s ease;
         }
-        .btn-next:active { transform: scale(0.97); }
 
-        /* --- AI Processing Screen (Hidden initially) --- */
+        .btn-next:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-next:active {
+            transform: scale(0.985);
+        }
+
+        /* Processing Screen */
         .ai-processing-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-dark); display: flex; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 200;
-            opacity: 0; visibility: hidden; transition: 0.5s;
+            position: absolute;
+            inset: 0;
+            background: var(--glass-thick);
+            backdrop-filter: blur(28px) saturate(185%);
+            -webkit-backdrop-filter: blur(28px) saturate(185%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 32px;
+            gap: 16px;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
         }
-        .ai-processing-screen.active { opacity: 1; visibility: visible; }
-        
+
+        .ai-processing-screen.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .ai-brain-ring {
+            width: 84px;
+            height: 84px;
+            border-radius: 26px;
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.18), rgba(168, 85, 247, 0.20));
+            border: 1px solid rgba(var(--accent-rgb), 0.32);
+            box-shadow: var(--glass-specular);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+            position: relative;
+        }
+
+        .ai-brain-orbit {
+            position: absolute;
+            inset: -8px;
+            width: calc(100% + 16px);
+            height: calc(100% + 16px);
+            animation: bn-orbit-cw 3.2s linear infinite;
+            pointer-events: none;
+        }
+
         .ai-brain {
-            font-size: 4rem; color: var(--accent-purple); margin-bottom: 20px;
-            animation: pulse-brain 1.5s infinite alternate; text-shadow: 0 0 30px rgba(157, 78, 221, 0.6);
+            font-size: 2rem;
+            color: var(--accent-text);
+            animation: pulse-brain 1.4s ease-in-out infinite alternate;
         }
-        @keyframes pulse-brain { from { transform: scale(1); } to { transform: scale(1.1); } }
-        
+
+        @keyframes pulse-brain {
+            from { transform: scale(0.95); opacity: 0.85; }
+            to { transform: scale(1.07); opacity: 1; }
+        }
+
         .ai-text {
-            font-size: 1.2rem; font-weight: 600; color: var(--text-primary); text-align: center;
-            padding: 0 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
         }
+
         .ai-subtext {
-            color: var(--accent-cyan); font-size: 0.9rem; margin-top: 10px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        
+    <main class="liquid-glass onboarding-card bn-glass-glint bn-spring-in">
+
         <div class="top-bar">
-            <button class="back-btn" id="btn-back"><i class="fa-solid fa-arrow-left"></i></button>
+            <div class="top-bar-row">
+                <button class="back-btn" id="btn-back" aria-label="Go Back"><i class="fa-solid fa-arrow-left"></i></button>
+                <span class="step-badge" id="step-counter">Step 1 of 9</span>
+            </div>
             <div class="progress-container">
                 <div class="progress-bar" id="progress-bar"></div>
             </div>
         </div>
 
         <div class="step-wrapper" id="step-wrapper">
-            
+
             <div class="step-section active" data-step="1">
                 <h2 class="question-title">What is your name?</h2>
-                <p class="question-subtitle">Let's get to know you better.</p>
-                <input type="text" class="input-box" id="user-name" placeholder="Enter your full name" required>
-                <button class="btn-next" onclick="nextStep()">Next</button>
+                <p class="question-subtitle">We will personalize your daily overview with this.</p>
+                <input type="text" class="input-box" id="user-name" placeholder="Enter your full name" style="margin-bottom: 20px;" required>
+                <button class="btn-next" onclick="nextStep()">Continue</button>
             </div>
 
             <div class="step-section" data-step="2">
-                <h2 class="question-title">What are you looking for?</h2>
-                <p class="question-subtitle">Select your primary fitness goal.</p>
-                <div class="option-grid">
+                <h2 class="question-title">What is your primary goal?</h2>
+                <p class="question-subtitle">Select what matters most right now.</p>
+                <div class="option-grid two-col">
                     <div class="option-card single-select" onclick="autoNextStep('goal', 'Weight Loss', this)">
-                        <i class="fa-solid fa-fire"></i><span>Weight Loss</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-fire"></i></div>
+                        <span>Weight Loss</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('goal', 'Muscle Gain', this)">
-                        <i class="fa-solid fa-dumbbell"></i><span>Muscle Gain</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-dumbbell"></i></div>
+                        <span>Muscle Gain</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('goal', 'Fat Loss & Body Composition', this)">
-                        <i class="fa-solid fa-person-arrow-down-to-line"></i><span>Fat Loss & Body Composition</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-person-arrow-down-to-line"></i></div>
+                        <span>Fat Loss & Composition</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('goal', 'Cardio & Endurance', this)">
-                        <i class="fa-solid fa-heart-pulse"></i><span>Cardio & Endurance</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                        <span>Cardio & Endurance</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('goal', 'Diet Plan & Calories', this)">
-                        <i class="fa-solid fa-apple-whole"></i><span>Diet Plan & Calories</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-apple-whole"></i></div>
+                        <span>Diet Plan & Calories</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('goal', 'Workout & Yoga', this)">
-                        <i class="fa-solid fa-person-running"></i><span>Workout & Yoga</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-person-running"></i></div>
+                        <span>Workout & Yoga</span>
                     </div>
                 </div>
             </div>
 
             <div class="step-section" data-step="3">
-                <h2 class="question-title">How active are you?</h2>
-                <p class="question-subtitle">This helps AI calculate your calorie burn.</p>
+                <h2 class="question-title">How active is your typical day?</h2>
+                <p class="question-subtitle">Helps estimate your daily energy expenditure.</p>
                 <div class="option-grid">
                     <div class="option-card single-select" onclick="autoNextStep('activity', 'Mostly Sitting', this)">
-                        <i class="fa-solid fa-chair"></i><span>Mostly Sitting (Desk Job)</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-chair"></i></div>
+                        <span>Mostly Sitting (Desk Work)</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('activity', 'Often Standing', this)">
-                        <i class="fa-solid fa-person"></i><span>Often Standing (Teacher, etc.)</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-person"></i></div>
+                        <span>Often Standing (On Foot)</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('activity', 'Regular Workout', this)">
-                        <i class="fa-solid fa-person-walking-arrow-right"></i><span>Regular Workout (Active)</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+                        <span>Regular Training (Active)</span>
                     </div>
                 </div>
             </div>
 
             <div class="step-section" data-step="4">
-                <h2 class="question-title">What is your biological sex?</h2>
-                <p class="question-subtitle">Required for accurate metabolic calculations.</p>
-                <div class="option-grid">
+                <h2 class="question-title">Biological sex</h2>
+                <p class="question-subtitle">Used for basal metabolic rate calculations.</p>
+                <div class="option-grid two-col">
                     <div class="option-card single-select" onclick="autoNextStep('gender', 'Male', this)">
-                        <i class="fa-solid fa-mars"></i><span>Male</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-mars"></i></div>
+                        <span>Male</span>
                     </div>
                     <div class="option-card single-select" onclick="autoNextStep('gender', 'Female', this)">
-                        <i class="fa-solid fa-venus"></i><span>Female</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-venus"></i></div>
+                        <span>Female</span>
                     </div>
                 </div>
             </div>
 
             <div class="step-section" data-step="5">
                 <h2 class="question-title">How old are you?</h2>
-                <p class="question-subtitle">Age is a key factor in your health profile.</p>
-                <input type="number" class="input-box" id="user-age" placeholder="e.g. 21" required>
-                <button class="btn-next" onclick="nextStep()">Next</button>
+                <p class="question-subtitle">Age is factored into your daily calorie targets.</p>
+                <div class="input-with-unit">
+                    <input type="number" class="input-box" id="user-age" placeholder="e.g. 24" min="10" max="120" required>
+                    <span class="input-unit-tag">years</span>
+                </div>
+                <button class="btn-next" onclick="nextStep()">Continue</button>
             </div>
 
             <div class="step-section" data-step="6">
                 <h2 class="question-title">How tall are you?</h2>
-                <p class="question-subtitle">Enter your height in cm.</p>
-                <input type="number" class="input-box" id="user-height" placeholder="e.g. 175" required>
-                <button class="btn-next" onclick="nextStep()">Next</button>
+                <p class="question-subtitle">Enter your height in centimeters.</p>
+                <div class="input-with-unit">
+                    <input type="number" class="input-box" id="user-height" placeholder="e.g. 175" min="80" max="260" required>
+                    <span class="input-unit-tag">cm</span>
+                </div>
+                <button class="btn-next" onclick="nextStep()">Continue</button>
             </div>
 
             <div class="step-section" data-step="7">
-                <h2 class="question-title">What is your current weight?</h2>
-                <p class="question-subtitle">Enter your weight in kg.</p>
-                <input type="number" class="input-box" id="user-weight" placeholder="e.g. 70" required>
-                <button class="btn-next" onclick="nextStep()">Next</button>
+                <h2 class="question-title">Current weight</h2>
+                <p class="question-subtitle">Enter your current weight in kilograms.</p>
+                <div class="input-with-unit">
+                    <input type="number" class="input-box" id="user-weight" placeholder="e.g. 70" step="0.1" min="20" max="400" required>
+                    <span class="input-unit-tag">kg</span>
+                </div>
+                <button class="btn-next" onclick="nextStep()">Continue</button>
             </div>
 
             <div class="step-section" data-step="8">
-                <h2 class="question-title">What is your target weight?</h2>
-                <p class="question-subtitle">Enter your goal weight in kg.</p>
-                <input type="number" class="input-box" id="user-target-weight" placeholder="e.g. 65" required>
-                <button class="btn-next" onclick="nextStep()">Next</button>
+                <h2 class="question-title">Target weight</h2>
+                <p class="question-subtitle">Enter your goal weight in kilograms.</p>
+                <div class="input-with-unit">
+                    <input type="number" class="input-box" id="user-target-weight" placeholder="e.g. 65" step="0.1" min="20" max="400" required>
+                    <span class="input-unit-tag">kg</span>
+                </div>
+                <button class="btn-next" onclick="nextStep()">Continue</button>
             </div>
 
             <div class="step-section" data-step="9">
                 <h2 class="question-title">Any medical conditions?</h2>
-                <p class="question-subtitle">Select all that apply to help AI customize your plan.</p>
-                <div class="option-grid" id="medical-grid">
+                <p class="question-subtitle">Select any that apply so recommendations stay tailored.</p>
+                <div class="option-grid two-col" id="medical-grid">
                     <div class="option-card multi-select" onclick="toggleSelection(this, 'None')">
-                        <i class="fa-solid fa-check-double"></i><span>None (I am healthy)</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-check-double"></i></div>
+                        <span>None (Healthy)</span>
                     </div>
                     <div class="option-card multi-select" onclick="toggleSelection(this, 'Diabetes')">
-                        <i class="fa-solid fa-notes-medical"></i><span>Diabetes</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-notes-medical"></i></div>
+                        <span>Diabetes</span>
                     </div>
                     <div class="option-card multi-select" onclick="toggleSelection(this, 'Pre-diabetes')">
-                        <i class="fa-solid fa-pills"></i><span>Pre-diabetes</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-pills"></i></div>
+                        <span>Pre-diabetes</span>
                     </div>
                     <div class="option-card multi-select" onclick="toggleSelection(this, 'Thyroid')">
-                        <i class="fa-solid fa-stethoscope"></i><span>Thyroid</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                        <span>Thyroid</span>
                     </div>
                     <div class="option-card multi-select" onclick="toggleSelection(this, 'Sleep Issues')">
-                        <i class="fa-solid fa-bed"></i><span>Sleep Issues</span>
+                        <div class="option-card-icon"><i class="fa-solid fa-bed"></i></div>
+                        <span>Sleep Issues</span>
                     </div>
                 </div>
-                <button class="btn-next" onclick="finishOnboarding()" style="margin-top: 20px;">Analyze My Profile</button>
+                <button class="btn-next" onclick="finishOnboarding()" style="margin-top: 22px;">Complete Setup</button>
             </div>
 
         </div>
 
         <div class="ai-processing-screen" id="ai-screen">
-            <i class="fa-solid fa-brain ai-brain"></i>
-            <h2 class="ai-text">AI is tracking and analyzing your inputs...</h2>
-            <p class="ai-subtext">Generating your personalized BioNexus dashboard</p>
+            <div class="ai-brain-ring">
+                <svg class="ai-brain-orbit" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(var(--accent-rgb), 0.55)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="85 200"/>
+                </svg>
+                <i class="fa-solid fa-heart-pulse ai-brain"></i>
+            </div>
+            <h2 class="ai-text">Calculating your personalized plan...</h2>
+            <p class="ai-subtext">Setting calorie targets, macro ratios, and dashboard metrics</p>
         </div>
 
-    </div>
+    </main>
 
-    <script src="js/onboarding.js?v=2.0"></script>
+    <script src="js/onboarding.js?v=4.0"></script>
 </body>
 </html>
