@@ -2,258 +2,453 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BioNexus | Profile Matrix</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script src="js/theme-loader.js"></script>
-    <!-- Favicon Link -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>BioNexus | Profile</title>
+
+    <script src="js/theme-loader.js?v=5.1"></script>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    
-    <link rel="stylesheet" href="css/style.css">
-    
+    <link rel="stylesheet" href="css/style.css?v=5.1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body.no-bottom-dock { padding-bottom: 24px; }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        
-        /* Theme variables inherited from global style.css */
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-primary);
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
+        .profile-content {
+            padding: 14px 14px 28px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            padding: 20px;
-            background: radial-gradient(circle at top, rgba(0, 243, 255, 0.05), transparent 60%), var(--bg-dark);
-            overflow-y: auto;
+        .profile-layout-grid {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 14px;
         }
 
-        .top-nav {
+        .profile-identity-col,
+        .profile-metrics-col {
             display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 10px 0 20px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
         }
-        .back-btn {
-            background: rgba(255,255,255,0.05);
-            border: none;
-            color: var(--text-primary);
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: 0.3s;
+
+        @media (min-width: 768px) {
+            .profile-content { padding: 16px 0 32px 0; gap: 18px; }
         }
-        .back-btn:hover { background: rgba(255,255,255,0.1); }
-        .top-nav h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: 1px; color: var(--accent-color); }
+
+        @media (min-width: 1024px) {
+            .profile-content { padding: 0 0 24px 0; }
+            .profile-layout-grid {
+                display: grid;
+                grid-template-columns: 320px minmax(0, 1fr);
+                gap: 20px;
+                align-items: start;
+            }
+        }
 
         .profile-header {
             text-align: center;
-            padding: 30px 20px;
-            background: var(--surface-dark);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 24px 18px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-card);
             position: relative;
             overflow: hidden;
         }
+
         .profile-header::before {
             content: '';
-            position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3.5px;
             background: linear-gradient(90deg, var(--accent-purple), var(--accent-color));
         }
 
-        /* NEW: Avatar Wrapper & Upload Button Styles */
         .avatar-wrapper {
             position: relative;
-            width: 110px; height: 110px;
-            margin: 0 auto 15px auto;
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px auto;
         }
+
         .avatar-circle {
-            width: 100%; height: 100%;
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
-            background: rgba(0, 243, 255, 0.05);
-            border: 2px solid var(--accent-color);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 3rem; font-weight: 700; color: var(--accent-color);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
-            overflow: hidden; /* Keeps image perfectly round */
+            background: rgba(var(--accent-rgb), 0.12);
+            border: 2px solid rgba(var(--accent-rgb), 0.42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.35rem;
+            font-weight: 750;
+            color: var(--accent-text);
+            overflow: hidden;
         }
-        .avatar-circle img {
-            width: 100%; height: 100%;
-            object-fit: cover;
-        }
+
+        .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
         .upload-cam-btn {
             position: absolute;
             bottom: 0; right: 0;
-            background: var(--surface-dark);
-            color: var(--accent-color);
-            border: 2px solid var(--accent-color);
-            width: 36px; height: 36px;
+            background: var(--modal-surface);
+            color: var(--accent-text);
+            border: 1.5px solid var(--glass-border-strong);
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        }
-        .upload-cam-btn:hover {
-            background: var(--accent-color);
-            color: var(--bg-dark);
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+            font-size: 0.78rem;
+            box-shadow: var(--glass-specular);
         }
 
-        .profile-header h3 { font-size: 1.5rem; margin-bottom: 5px; }
-        .profile-header p { color: var(--text-secondary); font-size: 0.9rem; }
+        .upload-cam-btn:hover { background: var(--accent-btn-bg); color: var(--accent-btn-fg); }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+        .profile-header h3 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; color: var(--text-primary); margin-bottom: 3px; }
+        .profile-header p { color: var(--text-secondary); font-size: 0.84rem; }
+
+        .member-since-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--accent-text);
         }
-        .stat-card {
-            background: var(--surface-dark);
-            padding: 18px;
-            border-radius: 16px;
-            border-left: 3px solid;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-        }
-        .stat-card.green { border-color: var(--accent-green); }
-        .stat-card.purple { border-color: var(--accent-purple); }
-        .stat-card.cyan { border-color: var(--accent-color); }
-        .stat-card.red { border-color: #ff5e5e; }
-        
-        .stat-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px; display: block; }
-        .stat-value { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); text-transform: capitalize; }
 
         .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (min-width: 1024px) {
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .edit-btn, .logout-btn {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 11px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
             display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 10px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
         }
 
         .edit-btn {
-            width: 100%;
-            background: rgba(0, 243, 255, 0.1);
-            color: var(--accent-color);
-            border: 1px solid var(--accent-color);
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-        }
-        .edit-btn:hover {
-            background: var(--accent-color);
-            color: var(--bg-dark);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
 
         .logout-btn {
-            width: 100%;
-            background: rgba(255, 94, 94, 0.08);
-            color: #ff5e5e;
-            border: 1px solid rgba(255, 94, 94, 0.3);
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 1rem;
+            background: rgba(255, 69, 58, 0.10);
+            color: var(--danger-red);
+            border: 1px solid rgba(255, 69, 58, 0.26);
+        }
+
+        .logout-btn:hover { background: var(--danger-red); color: #fff; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (min-width: 1180px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 14px 16px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 12px; bottom: 12px; left: 0;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .stat-card.green::before { background: var(--accent-green); }
+        .stat-card.purple::before { background: var(--accent-purple); }
+        .stat-card.cyan::before { background: var(--accent-color); }
+        .stat-card.red::before { background: var(--danger-red); }
+
+        .stat-label { font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+        .stat-value { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.02em; color: var(--text-primary); text-transform: capitalize; font-variant-numeric: tabular-nums; }
+
+        /* BMI Gauge + Daily Macro Targets Card */
+        .bmi-gauge-card,
+        .macro-targets-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 16px 18px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-sub-heading {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bmi-scale-track {
+            position: relative;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fbbf24 0% 22%, #22c55e 22% 55%, #f97316 55% 78%, #ef4444 78% 100%);
+        }
+
+        .bmi-marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2.5px solid var(--text-primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            transition: left 0.5s ease;
+        }
+
+        .bmi-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: var(--text-tertiary);
             font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
         }
-        .logout-btn:hover {
-            background: #ff5e5e;
-            color: #fff;
-            box-shadow: 0 0 20px rgba(255, 94, 94, 0.4);
+
+        .targets-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
         }
-        .loader { text-align: center; padding: 50px; color: var(--accent-color); font-size: 1.2rem; }
+
+        .target-box {
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
+            border-radius: 11px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .target-box strong {
+            display: block;
+            font-size: 0.98rem;
+            font-weight: 750;
+            color: var(--accent-text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .target-box span {
+            font-size: 0.66rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
     </style>
 </head>
-<body>
+<body class="no-bottom-dock">
 
-    <div class="app-container">
-        
-        <div class="top-nav">
-            <button class="back-btn" id="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
-            <h2>System Identity</h2>
-        </div>
+    <div class="app-shell">
 
-        <div id="loading-spinner" class="loader">
-            <i class="fa-solid fa-circle-notch fa-spin"></i> Fetching Matrix...
-        </div>
+        <!-- Desktop Sidebar -->
+        <aside class="desktop-sidebar" aria-label="Primary Navigation">
+            <a href="/dashboard" class="sidebar-brand">
+                <div class="brand-mark">
+                    <img src="/assets/favicon.png" alt="BioNexus">
+                </div>
+                <div class="brand-mark-text">
+                    <strong>Bio<span>Nexus</span></strong>
+                    <small>Personal Health</small>
+                </div>
+            </a>
 
-        <div id="profile-content" style="display: none; flex-direction: column; gap: 20px;">
-            <div class="profile-header">
-                
-                <div class="avatar-wrapper">
-                    <div class="avatar-circle">
-                        <span id="profile-initial">U</span>
+            <div class="sidebar-section-label">Workspace</div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="sidebar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+                <a href="/workout" class="sidebar-link"><i class="fa-solid fa-dumbbell"></i><span>Workout</span></a>
+                <a href="/stats" class="sidebar-link"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a>
+                <a href="/diet" class="sidebar-link"><i class="fa-solid fa-utensils"></i><span>Nutrition</span></a>
+                <a href="/cyber-doc" class="sidebar-link"><i class="fa-solid fa-user-doctor"></i><span>Cyber-Doc AI</span></a>
+
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-section-label">Account</div>
+                <a href="/profile" class="sidebar-link active"><i class="fa-regular fa-user"></i><span>Profile</span></a>
+                <a href="/settings" class="sidebar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="/dashboard?log=1" class="sidebar-cta-btn">
+                    <i class="fa-solid fa-plus"></i> Log Health Data
+                </a>
+            </div>
+        </aside>
+
+        <div class="app-container">
+
+            <div class="top-nav">
+                <div class="top-nav-left">
+                    <button class="back-btn" id="back-btn" aria-label="Back to Dashboard"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h2><i class="fa-regular fa-user"></i> Profile</h2>
+                </div>
+                <a href="/settings" class="top-nav-meta" style="text-decoration: none;">Settings</a>
+            </div>
+
+            <div id="loading-spinner" class="loader">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>Loading profile...</span>
+            </div>
+
+            <div id="profile-content" class="profile-content">
+                <div class="profile-layout-grid">
+
+                    <div class="profile-identity-col">
+                        <div class="profile-header bn-glass-glint bn-spring-in">
+                            <div class="avatar-wrapper">
+                                <div class="avatar-circle">
+                                    <span id="profile-initial">U</span>
+                                </div>
+
+                                <label for="image-upload" class="upload-cam-btn" title="Upload Profile Picture">
+                                    <i class="fa-solid fa-camera"></i>
+                                </label>
+                                <input type="file" id="image-upload" accept="image/png, image/jpeg, image/webp" style="display: none;">
+                            </div>
+
+                            <h3 id="profile-name">Loading...</h3>
+                            <p id="profile-email">Syncing account...</p>
+                            <div class="member-since-pill" id="profile-member-since">
+                                <i class="fa-solid fa-calendar"></i> Member since --
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="edit-btn" id="edit-profile-btn">
+                                <i class="fa-solid fa-user-pen"></i> Edit Profile
+                            </button>
+
+                            <button class="logout-btn" id="logout-btn">
+                                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                            </button>
+                        </div>
                     </div>
-                    
-                    <label for="image-upload" class="upload-cam-btn" title="Upload Profile Picture">
-                        <i class="fa-solid fa-camera"></i>
-                    </label>
-                    <input type="file" id="image-upload" accept="image/png, image/jpeg, image/webp" style="display: none;">
-                </div>
 
-                <h3 id="profile-name">Loading...</h3>
-                <p id="profile-email">synchronizing data...</p>
-                <p id="profile-member-since" style="font-size:0.72rem;color:var(--accent-color);margin-top:6px;opacity:0.7;"><i class="fa-solid fa-calendar"></i> Member since --</p>
+                    <div class="profile-metrics-col">
+                        <div class="stats-grid">
+                            <div class="stat-card green">
+                                <span class="stat-label"><i class="fa-solid fa-fingerprint"></i> Age / Sex</span>
+                                <div class="stat-value" id="profile-age">--</div>
+                            </div>
+                            <div class="stat-card purple">
+                                <span class="stat-label"><i class="fa-solid fa-weight-scale"></i> Weight</span>
+                                <div class="stat-value" id="profile-weight">-- kg</div>
+                            </div>
+                            <div class="stat-card cyan">
+                                <span class="stat-label"><i class="fa-solid fa-bullseye"></i> Target Goal</span>
+                                <div class="stat-value" id="profile-goal">--</div>
+                            </div>
+                            <div class="stat-card red">
+                                <span class="stat-label"><i class="fa-solid fa-fire"></i> Daily Target</span>
+                                <div class="stat-value" id="profile-tdee" style="color: var(--danger-red);">-- kcal</div>
+                            </div>
+                            <div class="stat-card green">
+                                <span class="stat-label"><i class="fa-solid fa-heart-pulse"></i> BMI Score</span>
+                                <div class="stat-value" id="profile-bmi" style="color: var(--accent-green);">--</div>
+                            </div>
+                            <div class="stat-card purple">
+                                <span class="stat-label"><i class="fa-solid fa-shield-halved"></i> Health Score</span>
+                                <div class="stat-value" id="profile-health-score" style="color: var(--accent-purple);">--</div>
+                            </div>
+                        </div>
+
+                        <!-- Visual BMI Scale Card -->
+                        <div class="bmi-gauge-card bn-glass-glint bn-spring-in" style="animation-delay: 80ms;">
+                            <div class="card-sub-heading">
+                                <span>Body Mass Index Scale</span>
+                                <span id="bmi-badge-label" style="font-size:0.78rem;color:var(--accent-text);">--</span>
+                            </div>
+                            <div class="bmi-scale-track">
+                                <div class="bmi-marker" id="bmi-marker"></div>
+                            </div>
+                            <div class="bmi-legend">
+                                <span>Under (&lt;18.5)</span>
+                                <span>Healthy (18.5–24.9)</span>
+                                <span>Over (25–29.9)</span>
+                                <span>30+</span>
+                            </div>
+                        </div>
+
+                        <!-- Calculated Daily Macro Targets -->
+                        <div class="macro-targets-card bn-glass-glint bn-spring-in" style="animation-delay: 140ms;">
+                            <div class="card-sub-heading">
+                                <span>Calculated Daily Targets</span>
+                            </div>
+                            <div class="targets-row">
+                                <div class="target-box"><strong id="target-pro">--g</strong><span>Protein</span></div>
+                                <div class="target-box"><strong id="target-carb">--g</strong><span>Carbs</span></div>
+                                <div class="target-box"><strong id="target-fat">--g</strong><span>Fats</span></div>
+                                <div class="target-box"><strong id="target-water">--L</strong><span>Water</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card green">
-                    <span class="stat-label"><i class="fa-solid fa-fingerprint"></i> Age / Gender</span>
-                    <div class="stat-value" id="profile-age">--</div>
-                </div>
-                <div class="stat-card purple">
-                    <span class="stat-label"><i class="fa-solid fa-weight-scale"></i> Current Weight</span>
-                    <div class="stat-value" id="profile-weight">-- kg</div>
-                </div>
-                <div class="stat-card cyan">
-                    <span class="stat-label"><i class="fa-solid fa-bullseye"></i> Target Goal</span>
-                    <div class="stat-value" id="profile-goal">--</div>
-                </div>
-                <div class="stat-card red">
-                    <span class="stat-label"><i class="fa-solid fa-fire"></i> TDEE (Maintenance)</span>
-                    <div class="stat-value" id="profile-tdee" style="color: #ff5e5e;">-- kcal</div>
-                </div>
-                <div class="stat-card green">
-                    <span class="stat-label"><i class="fa-solid fa-heart-pulse"></i> BMI Score</span>
-                    <div class="stat-value" id="profile-bmi" style="color: var(--accent-green);">--</div>
-                </div>
-                <div class="stat-card purple">
-                    <span class="stat-label"><i class="fa-solid fa-shield-halved"></i> Health Score</span>
-                    <div class="stat-value" id="profile-health-score" style="color: var(--accent-purple);">--</div>
-                </div>
-            </div>
-
-            <div class="action-buttons">
-                <button class="edit-btn" id="edit-profile-btn">
-                    <i class="fa-solid fa-user-pen"></i> Edit Profile Data
-                </button>
-                
-                <button class="logout-btn" id="logout-btn">
-                    <i class="fa-solid fa-power-off"></i> Disconnect Core
-                </button>
-            </div>
         </div>
-
     </div>
 
-    <script src="js/profile.js?v=2.1"></script>
+    <script src="js/profile.js?v=5.0"></script>
 </body>
 </html>

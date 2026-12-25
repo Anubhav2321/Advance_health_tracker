@@ -106,20 +106,38 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('profile-goal').innerText = goal;
             document.getElementById('profile-tdee').innerText = `${tdee} kcal`;
 
-            // BMI Calculation
+            // BMI Calculation + Visual Gauge Position
             if (weight !== '--' && heightCm > 0) {
                 const heightM = heightCm / 100;
                 const bmi = (weight / (heightM * heightM)).toFixed(1);
                 let bmiCategory = 'Normal';
                 let bmiColor = 'var(--accent-green)';
-                if (bmi < 18.5) { bmiCategory = 'Underweight'; bmiColor = '#ffc107'; }
-                else if (bmi >= 25 && bmi < 30) { bmiCategory = 'Overweight'; bmiColor = '#ff9d00'; }
-                else if (bmi >= 30) { bmiCategory = 'Obese'; bmiColor = '#ff5e5e'; }
-                
+                if (bmi < 18.5) { bmiCategory = 'Underweight'; bmiColor = 'var(--accent-orange)'; }
+                else if (bmi >= 25 && bmi < 30) { bmiCategory = 'Overweight'; bmiColor = 'var(--accent-orange)'; }
+                else if (bmi >= 30) { bmiCategory = 'Obese'; bmiColor = 'var(--danger-red)'; }
+
                 const bmiEl = document.getElementById('profile-bmi');
                 bmiEl.innerText = `${bmi} (${bmiCategory})`;
                 bmiEl.style.color = bmiColor;
+
+                const bmiLabel = document.getElementById('bmi-badge-label');
+                const bmiMarker = document.getElementById('bmi-marker');
+                if (bmiLabel) bmiLabel.innerText = `${bmi} · ${bmiCategory}`;
+                if (bmiMarker) {
+                    const clampedPct = Math.max(4, Math.min(96, ((parseFloat(bmi) - 14) / 22) * 100));
+                    bmiMarker.style.left = `${clampedPct}%`;
+                }
             }
+
+            // Daily macro targets display
+            const tPro = document.getElementById('target-pro');
+            const tCarb = document.getElementById('target-carb');
+            const tFat = document.getElementById('target-fat');
+            const tWater = document.getElementById('target-water');
+            if (tPro) tPro.innerText = `${data.target_protein_g || 0}g`;
+            if (tCarb) tCarb.innerText = `${data.target_carbs_g || 0}g`;
+            if (tFat) tFat.innerText = `${data.target_fats_g || 0}g`;
+            if (tWater) tWater.innerText = `${data.target_water_l || 0}L`;
 
             // Health Score (composite algorithm)
             let healthScore = 50; // Base
@@ -140,8 +158,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const healthEl = document.getElementById('profile-health-score');
             healthEl.innerText = `${healthScore}/100`;
             if (healthScore >= 70) healthEl.style.color = 'var(--accent-green)';
-            else if (healthScore >= 40) healthEl.style.color = '#ff9d00';
-            else healthEl.style.color = '#ff5e5e';
+            else if (healthScore >= 40) healthEl.style.color = 'var(--accent-orange)';
+            else healthEl.style.color = 'var(--danger-red)';
 
             // Hide Spinner, Show Content
             spinner.style.display = 'none';
@@ -218,7 +236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            logoutBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Disconnecting...';
+            logoutBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Signing out...';
             
             setTimeout(() => {
                 localStorage.removeItem('bionexus_token');

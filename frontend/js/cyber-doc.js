@@ -102,12 +102,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // New chat button
     newChatBtn.addEventListener('click', startNewChat);
 
-    // Focus input
-    userInput.focus();
+    // Auto-resize composer textarea on mobile/desktop typing
+    userInput.addEventListener('input', resizeComposerInput);
+
+    // Focus input only on wider screens so mobile keyboard does not pop immediately
+    if (window.innerWidth >= 1024) {
+        userInput.focus();
+    }
 
     // Load history on page load
     loadChatHistory();
 });
+
+function resizeComposerInput() {
+    if (!userInput) return;
+    userInput.style.height = 'auto';
+    userInput.style.height = Math.min(userInput.scrollHeight, 108) + 'px';
+}
 
 // ==========================================
 // CHAT HISTORY SIDEBAR
@@ -287,21 +298,42 @@ function startFreshChat() {
 
 function showWelcomeMessage() {
     const welcomeDiv = document.createElement('div');
-    welcomeDiv.className = 'message bot-msg';
+    welcomeDiv.className = 'welcome-card';
     welcomeDiv.innerHTML = `
-        <div class="welcome-msg">
-            <span class="doc-icon"><i class="fa-solid fa-staff-snake"></i></span>
-            <h3>BioNexus Medical AI Core</h3>
-            <p>I am your premium AI diagnostic assistant. Describe your symptoms in detail and I will guide you through a thorough clinical analysis.</p>
-            <div class="welcome-badges">
-                <span><i class="fa-solid fa-stethoscope"></i> Diagnostics</span>
-                <span><i class="fa-solid fa-prescription"></i> Prescriptions</span>
-                <span><i class="fa-solid fa-microphone"></i> Voice Input</span>
-                <span><i class="fa-solid fa-language"></i> Multi-Language</span>
-            </div>
+        <span class="doc-icon"><i class="fa-solid fa-staff-snake"></i></span>
+        <h3>BioNexus Clinical Assistant</h3>
+        <p>Describe your symptoms, duration, or health questions for structured, multilingual guidance.</p>
+        <div class="welcome-badges">
+            <span><i class="fa-solid fa-stethoscope"></i> Symptom Triage</span>
+            <span><i class="fa-solid fa-microphone"></i> Voice Input</span>
+            <span><i class="fa-solid fa-language"></i> 5 Languages</span>
+        </div>
+        <div class="quick-symptoms-label">Quick Consultations</div>
+        <div class="quick-symptoms-grid">
+            <button type="button" class="quick-symptom-chip" onclick="sendQuickPrompt('I have mild fever, headache, and body ache since yesterday.')">
+                <i class="fa-solid fa-temperature-half"></i>
+                <span>Fever &amp; ache</span>
+            </button>
+            <button type="button" class="quick-symptom-chip" onclick="sendQuickPrompt('I have a sore throat, cough, and nasal congestion for 2 days.')">
+                <i class="fa-solid fa-lungs"></i>
+                <span>Cough &amp; cold</span>
+            </button>
+            <button type="button" class="quick-symptom-chip" onclick="sendQuickPrompt('I have stomach acidity, bloating, and mild cramps after meals.')">
+                <i class="fa-solid fa-notes-medical"></i>
+                <span>Stomach upset</span>
+            </button>
+            <button type="button" class="quick-symptom-chip" onclick="sendQuickPrompt('I feel low energy and trouble sleeping lately. What should I check?')">
+                <i class="fa-solid fa-moon"></i>
+                <span>Sleep &amp; fatigue</span>
+            </button>
         </div>
     `;
     chatBox.appendChild(welcomeDiv);
+}
+
+function sendQuickPrompt(promptText) {
+    if (!promptText) return;
+    sendMessage(promptText);
 }
 
 // ==========================================
@@ -343,7 +375,10 @@ function escapeHtml(text) {
 // TEXT MESSAGING
 // ==========================================
 function handleEnter(e) {
-    if (e.key === 'Enter') sendMessage();
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
 }
 
 async function sendMessage(overrideText = null) {
@@ -351,7 +386,10 @@ async function sendMessage(overrideText = null) {
     if (!text || !userEmail) return;
 
     appendMessage(text, 'user-msg');
-    if (!overrideText) userInput.value = '';
+    if (!overrideText) {
+        userInput.value = '';
+        resizeComposerInput();
+    }
     
     showTyping("Analyzing symptoms...");
 
@@ -399,7 +437,7 @@ async function sendMessage(overrideText = null) {
 function appendMessage(text, className) {
     const msgDiv = document.createElement("div");
     msgDiv.className = `message ${className}`;
-    msgDiv.innerHTML = text.replace(/\n/g, '<br>');
+    msgDiv.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
     if (typingIndicator && chatBox.contains(typingIndicator)) {
         chatBox.insertBefore(msgDiv, typingIndicator);
     } else {
@@ -426,34 +464,38 @@ function appendBotMessage(text) {
 }
 
 function formatMedicalResponse(text) {
-    let html = text;
-    
+    let html = String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    // Convert structured clinical section headers before bold conversion so **HEADING:** matches cleanly
+    html = html.replace(/📋\s*\*{0,2}(?:DIAGNOSIS|निदान|রোগ নির্ণয়)[^:\n]*:\*{0,2}/gi, '<div class="med-section-head is-diagnosis"><i class="fa-solid fa-clipboard-list"></i> DIAGNOSIS</div>');
+    html = html.replace(/💊\s*\*{0,2}(?:MEDICINE|दवाई|ওষুধ)[^:\n]*:\*{0,2}/gi, '<div class="med-section-head is-medicine"><i class="fa-solid fa-pills"></i> MEDICINE</div>');
+    html = html.replace(/🍽️?\s*\*{0,2}(?:DIET|आहार|খাদ্য)[^:\n]*:\*{0,2}/gi, '<div class="med-section-head is-diet"><i class="fa-solid fa-utensils"></i> DIET &amp; REST</div>');
+    html = html.replace(/⚠️\s*\*{0,2}(?:RED FLAG|चेतावनी|সতর্কতা|WARNING)[^:\n]*:\*{0,2}/gi, '<div class="med-section-head is-redflag"><i class="fa-solid fa-triangle-exclamation"></i> RED FLAGS</div>');
+    html = html.replace(/📌\s*\*{0,2}(?:DISCLAIMER|अस्वीकरण|দাবিত্যাগ)[^:\n]*:\*{0,2}/gi, '<div class="med-section-head is-disclaimer"><i class="fa-solid fa-circle-info"></i> DISCLAIMER</div>');
+
     // Convert markdown-style bold **text** to <strong>
     html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    
-    // Convert lines starting with emoji indicators to styled sections
-    html = html.replace(/📋\s*\*?\*?(DIAGNOSIS|निदान|রোগ নির্ণয়).*?:/gi, '<br><strong style="color:#00f3ff;font-size:0.92rem;"><i class="fa-solid fa-clipboard-list" style="margin-right:4px;"></i> DIAGNOSIS:</strong>');
-    html = html.replace(/💊\s*\*?\*?(MEDICINE|दवाई|ওষুধ).*?:/gi, '<br><strong style="color:#00ff87;font-size:0.92rem;"><i class="fa-solid fa-pills" style="margin-right:4px;"></i> MEDICINE:</strong>');
-    html = html.replace(/🍽️?\s*\*?\*?(DIET|आहार|খাদ্য).*?:/gi, '<br><strong style="color:#ff9d00;font-size:0.92rem;"><i class="fa-solid fa-utensils" style="margin-right:4px;"></i> DIET & REST:</strong>');
-    html = html.replace(/⚠️\s*\*?\*?(RED FLAG|चेतावनी|সতর্কতা|WARNING).*?:/gi, '<br><strong style="color:#ff6b6b;font-size:0.92rem;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i> RED FLAGS:</strong>');
-    html = html.replace(/📌\s*\*?\*?(DISCLAIMER|अस्वीकरण|দাবিত্যাগ).*?:/gi, '<br><strong style="color:#a0a6b1;font-size:0.82rem;"><i class="fa-solid fa-circle-info" style="margin-right:4px;"></i> DISCLAIMER:</strong>');
-    
-    // Convert bullet points (- or •) to styled list items
-    html = html.replace(/^[\-•]\s+(.+)/gm, '<div style="padding-left:12px;margin:3px 0;"><span style="color:#00f3ff;margin-right:6px;">▸</span>$1</div>');
-    
-    // Convert numbered lists
-    html = html.replace(/^(\d+)\.\s+(.+)/gm, '<div style="padding-left:12px;margin:3px 0;"><span style="color:#00f3ff;font-weight:600;margin-right:6px;">$1.</span>$2</div>');
 
-    // Convert newlines to br
-    html = html.replace(/\n/g, '<br>');
-    
+    // Convert bullet points (- or •) to styled list items
+    html = html.replace(/^[\-•]\s+(.+)/gm, '<div style="padding-left:10px;margin:4px 0;display:flex;gap:6px;"><span style="color:var(--accent-text);flex-shrink:0;">▸</span><span>$1</span></div>');
+
+    // Convert numbered lists
+    html = html.replace(/^(\d+)\.\s+(.+)/gm, '<div style="padding-left:10px;margin:4px 0;display:flex;gap:6px;"><span style="color:var(--accent-text);font-weight:600;flex-shrink:0;">$1.</span><span>$2</span></div>');
+
+    // Remove raw line breaks around block wrappers before converting remaining newlines
+    html = html.replace(/(<\/div>)\s*\n+/g, '$1');
+    html = html.replace(/\n+(<div\b)/g, '$1');
+    html = html.replace(/\n+/g, '<br>');
+
     return html;
 }
 
 function showSystemNote(text) {
     const noteDiv = document.createElement("div");
-    noteDiv.className = "message";
-    noteDiv.style.cssText = "align-self:center;text-align:center;font-size:0.72rem;color:rgba(0,243,255,0.5);padding:6px 14px;background:rgba(0,243,255,0.04);border:1px solid rgba(0,243,255,0.08);border-radius:20px;";
+    noteDiv.className = "message system-note-pill";
     noteDiv.textContent = text;
     chatBox.insertBefore(noteDiv, typingIndicator);
     chatBox.scrollTop = chatBox.scrollHeight;

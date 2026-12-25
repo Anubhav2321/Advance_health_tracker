@@ -37,18 +37,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ==========================================
     // ACCENT COLOR MAP
     // ==========================================
-    const accentMap = {
-        cyan:   { hex: '#00f3ff', rgb: '0, 243, 255',   name: 'Neon Cyan' },
-        purple: { hex: '#a855f7', rgb: '168, 85, 247',  name: 'Synthwave Purple' },
-        green:  { hex: '#22c55e', rgb: '34, 197, 94',   name: 'Matrix Green' },
-        orange: { hex: '#f97316', rgb: '249, 115, 22',  name: 'Sunset Orange' },
-        pink:   { hex: '#ec4899', rgb: '236, 72, 153',  name: 'Hot Pink' },
-        blue:   { hex: '#3b82f6', rgb: '59, 130, 246',  name: 'Electric Blue' }
+    const accentMap = (window.BioNexusTheme && window.BioNexusTheme.accentMap) || {
+        cyan:   { hex: '#22d3ee', rgb: '34, 211, 238',  name: 'Ice Cyan' },
+        purple: { hex: '#a855f7', rgb: '168, 85, 247',  name: 'Iris Purple' },
+        green:  { hex: '#22c55e', rgb: '34, 197, 94',   name: 'Vitality Green' },
+        orange: { hex: '#f97316', rgb: '249, 115, 22',  name: 'Solar Orange' },
+        pink:   { hex: '#ec4899', rgb: '236, 72, 153',  name: 'Coral Rose' },
+        blue:   { hex: '#3b82f6', rgb: '59, 130, 246',  name: 'Sapphire Blue' }
     };
 
     const modeNames = {
-        dark: 'Cyber Dark',
-        light: 'Clean Light',
+        dark: 'Midnight Dark',
+        light: 'Daylight Glass',
         system: 'System Default'
     };
 
@@ -59,21 +59,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     // GLOBAL THEME ENGINE
     // ==========================================
     function applyTheme(colorKey, modeKey) {
-        const root = document.documentElement;
-        
-        // Resolve system mode
-        let effectiveMode = modeKey;
-        if (modeKey === 'system') {
-            effectiveMode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        if (window.BioNexusTheme && typeof window.BioNexusTheme.apply === 'function') {
+            window.BioNexusTheme.apply(colorKey, modeKey);
+        } else {
+            const root = document.documentElement;
+            let effectiveMode = modeKey;
+            if (modeKey === 'system') {
+                effectiveMode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            root.setAttribute('data-theme', effectiveMode);
+            const accent = accentMap[colorKey] || accentMap.cyan;
+            root.style.setProperty('--accent-color', accent.hex);
+            root.style.setProperty('--accent-rgb', accent.rgb);
         }
-
-        // Apply theme mode via data attribute
-        root.setAttribute('data-theme', effectiveMode);
-
-        // Apply accent color
-        const accent = accentMap[colorKey] || accentMap.cyan;
-        root.style.setProperty('--accent-color', accent.hex);
-        root.style.setProperty('--accent-rgb', accent.rgb);
 
         // Persist
         localStorage.setItem('bionexus_theme_mode', modeKey);
@@ -208,22 +206,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                 localStorage.setItem('bionexus_theme_accent', currentAccent);
                 
                 btn.style.background = 'var(--accent-green)';
-                btn.innerHTML = '<i class="fa-solid fa-check"></i> Settings Saved!';
+                btn.style.color = '#fff';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Saved!';
+                if (window.showToast) window.showToast('Preferences saved', 'success');
                 setTimeout(() => {
                     btn.style.background = '';
-                    btn.innerHTML = '<i class="fa-solid fa-microchip"></i> Save Settings';
-                }, 2000);
+                    btn.style.color = '';
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Save Preferences';
+                }, 1800);
             } else {
                 btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Save Failed!';
                 setTimeout(() => {
-                    btn.innerHTML = '<i class="fa-solid fa-microchip"></i> Save Settings';
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Save Preferences';
                 }, 2000);
             }
         } catch (error) {
             console.error(error);
             btn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> Network Error';
             setTimeout(() => {
-                btn.innerHTML = '<i class="fa-solid fa-microchip"></i> Save Settings';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Save Preferences';
             }, 2000);
         }
     });
