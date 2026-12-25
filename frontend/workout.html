@@ -2,79 +2,109 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>BioNexus | Workout</title>
-    <meta name="description" content="BioNexus Workout Tracker - Track exercises, sets, and reps with AI">
-    
-    <!-- Theme Loader (MUST be first) -->
-    <script src="js/theme-loader.js"></script>
+    <meta name="description" content="BioNexus Workout Tracker — Track exercises, sets, reps, and volume">
 
-    <!-- Favicon Link -->
+    <script src="js/theme-loader.js?v=5.1"></script>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=5.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
-        body {
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-            padding-bottom: 80px;
+        .workout-content {
+            padding: 14px 14px 20px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            padding: 20px;
-            overflow-y: auto;
+        .workout-content.is-ready {
+            display: flex;
+        }
+
+        .workout-summary-col,
+        .workout-exercises-col {
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 12px;
+            min-width: 0;
         }
 
-        /* --- Stats Ribbon --- */
-        .stats-ribbon {
-            display: flex;
-            gap: 8px;
+        @media (min-width: 768px) {
+            .workout-content {
+                padding: 16px 0 28px 0;
+                gap: 18px;
+            }
         }
 
-        .stat-chip {
-            flex: 1;
-            background: var(--surface-dark);
+        @media (min-width: 1024px) {
+            .workout-content.is-ready {
+                padding: 0 0 24px 0;
+                display: grid;
+                grid-template-columns: 330px minmax(0, 1fr);
+                grid-template-rows: auto 1fr;
+                gap: 18px 22px;
+                align-items: start;
+            }
+
+            .workout-summary-col {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            #complete-btn {
+                grid-column: 1;
+                grid-row: 2;
+                margin: 0;
+            }
+
+            .workout-exercises-col {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+        }
+
+        /* Summary Glass Card (Horizontal Compact on Phone, Vertical on Desktop) */
+        .workout-overview-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
             border: 1px solid var(--glass-border);
-            border-radius: var(--border-radius-sm);
-            padding: 12px 10px;
-            text-align: center;
+            border-radius: var(--border-radius-lg);
             box-shadow: var(--shadow-card);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
         }
 
-        .stat-chip .stat-val {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--accent-color);
-            line-height: 1.2;
+        @media (min-width: 1024px) {
+            .workout-overview-card {
+                flex-direction: column;
+                padding: 20px;
+                gap: 16px;
+            }
         }
 
-        .stat-chip .stat-label {
-            font-size: 0.65rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* --- Progress Ring --- */
         .progress-section {
             display: flex;
             justify-content: center;
-            padding: 10px 0;
+            flex-shrink: 0;
         }
 
         .progress-ring-wrapper {
             position: relative;
-            width: 140px;
-            height: 140px;
+            width: 82px;
+            height: 82px;
+        }
+
+        @media (min-width: 1024px) {
+            .progress-ring-wrapper {
+                width: 132px;
+                height: 132px;
+            }
         }
 
         .progress-ring-wrapper svg {
@@ -83,139 +113,183 @@
             transform: rotate(-90deg);
         }
 
-        .progress-ring-wrapper .ring-bg {
+        .progress-ring-wrapper .ring-ticks {
             fill: none;
-            stroke: var(--surface-light);
-            stroke-width: 8;
+            stroke: var(--text-tertiary);
+            stroke-width: 1.8;
+            stroke-dasharray: 1.8 8.6;
+            opacity: 0.36;
         }
 
-        [data-theme="light"] .progress-ring-wrapper .ring-bg {
-            stroke: #e8ecf0;
+        .progress-ring-wrapper .ring-bg {
+            fill: none;
+            stroke: var(--track-bg);
+            stroke-width: 9;
         }
 
         .progress-ring-wrapper .ring-fill {
             fill: none;
             stroke: url(#workout-gradient);
-            stroke-width: 8;
+            stroke-width: 9;
             stroke-linecap: round;
             stroke-dasharray: 408;
             stroke-dashoffset: 408;
-            transition: stroke-dashoffset 0.8s ease-out;
+            filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.35));
+            transition: stroke-dashoffset 0.85s var(--spring-snappy);
         }
 
         .progress-text {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
         }
 
         .progress-text h3 {
-            font-size: 2rem;
+            font-size: 1.25rem;
             font-weight: 800;
+            letter-spacing: -0.03em;
             color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.05;
         }
 
         .progress-text p {
-            font-size: 0.7rem;
+            font-size: 0.56rem;
             color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.06em;
             font-weight: 600;
+            margin-top: 2px;
         }
 
-        /* --- Filter Tabs --- */
-        .filter-tabs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        @media (min-width: 1024px) {
+            .progress-text h3 { font-size: 1.75rem; }
+            .progress-text p { font-size: 0.66rem; }
         }
-        .filter-tabs::-webkit-scrollbar { display: none; }
 
-        .filter-tab {
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
+        .stats-ribbon {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .stat-chip {
+            background: var(--glass-thin);
             border: 1px solid var(--glass-border);
-            background: var(--surface-dark);
+            box-shadow: var(--glass-specular);
+            border-radius: 11px;
+            padding: 8px 4px;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .stat-chip .stat-val {
+            font-size: 0.9rem;
+            font-weight: 750;
+            color: var(--accent-text);
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 768px) {
+            .stats-ribbon { gap: 8px; }
+            .stat-chip { padding: 9px 6px; }
+            .stat-chip .stat-val { font-size: 1.04rem; }
+        }
+
+        .stat-chip .stat-label {
+            font-size: 0.6rem;
             color: var(--text-secondary);
-            transition: all 0.3s ease !important;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-top: 2px;
         }
 
-        .filter-tab.active {
-            background: var(--accent-color);
-            color: #000;
-            border-color: var(--accent-color);
-            box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.3);
-        }
-
-        /* --- Action Buttons Row --- */
+        /* Action Toolbar (Compact 2x2 on small mobile, 4-col or flex on desktop) */
         .action-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
+        }
+
+        @media (min-width: 480px) and (max-width: 1023px) {
+            .action-row {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
         }
 
         .action-btn {
-            flex: 1;
-            padding: 10px;
-            border-radius: var(--border-radius-sm);
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 10px;
             font-size: 0.78rem;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
             border: 1px solid var(--glass-border);
-            background: var(--surface-dark);
-            color: var(--text-secondary);
-            display: flex;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--glass-specular);
+            color: var(--text-primary);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            transition: all 0.3s ease !important;
+            white-space: nowrap;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
         }
 
         .action-btn:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
+            border-color: rgba(var(--accent-rgb), 0.35);
+            color: var(--accent-text);
+            background: var(--pill-active-bg);
         }
 
         .action-btn i {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
+            color: var(--accent-text);
         }
 
-        /* --- Rest Timer --- */
+        /* Rest Timer */
         .rest-timer {
             display: none;
-            background: var(--surface-dark);
-            border: 1px solid rgba(var(--accent-rgb), 0.2);
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(var(--accent-rgb), 0.26);
             border-radius: var(--border-radius);
-            padding: 16px;
+            padding: 14px;
             text-align: center;
             box-shadow: var(--shadow-card);
         }
 
-        .rest-timer.active {
-            display: block;
-        }
+        .rest-timer.active { display: block; }
 
         .timer-display {
-            font-size: 2.5rem;
+            font-size: 2rem;
             font-weight: 800;
-            color: var(--accent-color);
+            letter-spacing: -0.02em;
+            color: var(--accent-text);
             font-variant-numeric: tabular-nums;
         }
 
         .timer-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+            margin-bottom: 4px;
         }
 
         .timer-controls {
@@ -226,184 +300,285 @@
         }
 
         .timer-btn {
-            padding: 8px 20px;
-            border-radius: 20px;
+            height: 32px;
+            padding: 0 14px;
+            border-radius: 999px;
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 650;
+            font-family: inherit;
             cursor: pointer;
             border: none;
-            transition: all 0.2s ease !important;
         }
 
         .timer-btn.primary {
-            background: var(--accent-color);
-            color: #000;
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
         }
 
         .timer-btn.secondary {
             background: var(--input-bg);
-            color: var(--text-secondary);
+            color: var(--text-primary);
             border: 1px solid var(--input-border);
         }
 
-        /* --- Exercise Card --- */
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 2px 0 4px 0;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .filter-tabs::-webkit-scrollbar { display: none; }
+
+        @media (min-width: 1024px) {
+            .filter-tabs {
+                flex-wrap: wrap;
+                overflow-x: visible;
+                padding-bottom: 0;
+            }
+        }
+
+        .filter-tab {
+            height: 32px;
+            padding: 0 13px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            font-family: inherit;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-secondary);
+            transition: all 0.18s ease;
+        }
+
+        .filter-tab:hover {
+            color: var(--text-primary);
+            border-color: var(--glass-border-strong);
+        }
+
+        .filter-tab.active {
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Exercise Cards */
         .workout-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .exercise-card {
-            background: var(--surface-dark);
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
             border-radius: var(--border-radius);
             border: 1px solid var(--glass-border);
             overflow: hidden;
-            transition: all 0.3s ease !important;
+            transition: border-color 0.2s ease;
             box-shadow: var(--shadow-card);
         }
 
         .exercise-card.completed {
-            border-color: var(--accent-green);
-        }
-
-        [data-theme="dark"] .exercise-card.completed {
-            box-shadow: 0 0 15px rgba(34, 197, 94, 0.1);
+            border-color: rgba(48, 209, 88, 0.45);
         }
 
         .ex-header {
-            padding: 16px;
+            padding: 13px 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             cursor: pointer;
         }
+
+        .ex-header:hover { background: var(--glass-thin); }
 
         .ex-info {
             display: flex;
             flex-direction: column;
             gap: 4px;
+            min-width: 0;
         }
 
         .ex-info h4 {
-            font-size: 1rem;
+            font-size: 0.94rem;
             color: var(--text-primary);
-            font-weight: 600;
+            font-weight: 650;
+            letter-spacing: -0.01em;
         }
 
         .ex-meta {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.78rem;
+            gap: 7px;
+            flex-wrap: wrap;
         }
 
         .muscle-badge {
-            background: rgba(var(--accent-rgb), 0.1);
-            color: var(--accent-color);
+            background: rgba(var(--accent-rgb), 0.12);
+            color: var(--accent-text);
+            border: 1px solid rgba(var(--accent-rgb), 0.20);
             padding: 2px 8px;
-            border-radius: 6px;
+            border-radius: 999px;
             font-weight: 600;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
         }
 
-        .difficulty-dots {
+        .difficulty-dots { display: flex; gap: 3px; }
+        .difficulty-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--track-bg); }
+        .difficulty-dots span.filled { background: var(--accent-color); }
+
+        .ex-header-actions {
             display: flex;
-            gap: 3px;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
-        .difficulty-dots span {
-            width: 6px;
-            height: 6px;
+        .ex-delete-btn {
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            background: var(--input-border);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
         }
 
-        .difficulty-dots span.filled {
-            background: var(--accent-color);
+        .ex-delete-btn:hover {
+            color: var(--danger-red);
+            background: rgba(255, 69, 58, 0.12);
         }
 
         .ex-toggle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
             color: var(--text-secondary);
-            transition: transform 0.3s ease !important;
-            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.22s ease, color 0.18s ease;
+            font-size: 0.78rem;
         }
 
         .exercise-card.active .ex-toggle {
             transform: rotate(180deg);
-            color: var(--accent-color);
+            color: var(--accent-text);
         }
 
-        /* Accordion Body */
         .ex-body {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.4s ease;
-            background: rgba(0,0,0,0.08);
-        }
-
-        [data-theme="light"] .ex-body {
-            background: rgba(0,0,0,0.02);
+            transition: max-height 0.35s ease;
+            background: var(--glass-thin);
+            border-top: 0 solid var(--glass-border);
         }
 
         .exercise-card.active .ex-body {
-            max-height: 400px;
+            max-height: 1200px;
+            border-top-width: 1px;
+        }
+
+        .set-cols-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 15px 4px 15px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-tertiary);
         }
 
         .set-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px 16px;
+            gap: 8px;
+            padding: 9px 15px;
             border-bottom: 1px solid var(--glass-border);
         }
 
-        .set-row:last-child {
-            border-bottom: none;
-        }
+        .set-row:last-of-type { border-bottom: none; }
 
         .set-number {
             color: var(--text-secondary);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 600;
-            width: 44px;
+            min-width: 42px;
+            font-variant-numeric: tabular-nums;
         }
 
         .set-inputs {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             align-items: center;
         }
 
-        .set-inputs input {
-            width: 58px;
+        .set-input-box {
+            display: flex;
+            align-items: center;
             background: var(--input-bg);
             border: 1px solid var(--input-border);
-            color: var(--accent-color);
-            padding: 8px 6px;
-            border-radius: 8px;
-            text-align: center;
-            outline: none;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: border-color 0.3s ease !important;
+            border-radius: 9px;
+            padding-right: 7px;
         }
 
-        .set-inputs input:focus {
-            border-color: var(--accent-color);
+        .set-input-box:focus-within {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.14);
+        }
+
+        .set-inputs input {
+            width: 46px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 7px 3px 7px 7px;
+            text-align: center;
+            outline: none;
+            font-size: 0.86rem;
+            font-weight: 650;
+            font-family: inherit;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .set-unit-label {
+            font-size: 0.64rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            user-select: none;
         }
 
         .cyber-check {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 2px solid var(--text-tertiary);
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1.5px solid var(--glass-border-strong);
+            background: var(--input-bg);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.3s ease !important;
             color: transparent;
             font-size: 0.75rem;
+            flex-shrink: 0;
         }
 
         .cyber-check.checked {
@@ -412,309 +587,399 @@
             color: #fff;
         }
 
-        [data-theme="dark"] .cyber-check.checked {
-            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+        .ex-footer-actions {
+            display: flex;
+            gap: 8px;
+            padding: 10px 15px;
+            border-top: 1px solid var(--glass-border);
         }
 
-        /* --- Complete Button --- */
+        .set-manage-btn {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            font-size: 0.74rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .set-manage-btn:hover {
+            color: var(--accent-text);
+            border-color: rgba(var(--accent-rgb), 0.3);
+        }
+
+        /* Complete Button (Compact & Crisp) */
         .complete-btn {
             width: 100%;
-            padding: 16px;
-            margin-top: 8px;
-            margin-bottom: 30px;
-            background: rgba(var(--accent-rgb), 0.08);
-            color: var(--accent-color);
-            border: 1px solid rgba(var(--accent-rgb), 0.2);
-            border-radius: var(--border-radius-sm);
-            font-size: 1rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
+            height: 42px;
+            padding: 0 18px;
+            margin-top: 4px;
+            background: var(--glass-thin);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 650;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.3s ease !important;
             display: flex;
+            align-items: center;
             justify-content: center;
-            gap: 10px;
-            opacity: 0.5;
+            gap: 8px;
+            opacity: 0.65;
             pointer-events: none;
+            transition: all 0.2s ease;
         }
 
         .complete-btn.ready {
             opacity: 1;
             pointer-events: auto;
-            background: var(--accent-color);
-            color: #000;
-            border-color: var(--accent-color);
-            box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.35);
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(var(--accent-rgb), 0.22);
         }
 
-        .complete-btn.ready:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.45);
-        }
-
-        /* --- AI Generate Modal --- */
+        /* Modals */
         .ai-muscle-modal {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(12px);
+            inset: 0;
+            padding: 14px;
+            background: var(--overlay-backdrop);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 1000;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
         }
-        .ai-muscle-modal.active {
-            opacity: 1;
-            visibility: visible;
-        }
+
+        .ai-muscle-modal.active { opacity: 1; visibility: visible; }
+
         .ai-modal-content {
-            background: var(--surface-dark, #131620);
-            border: 1px solid rgba(0, 243, 255, 0.15);
-            border-radius: 20px;
-            width: 90%;
+            background: var(--modal-surface);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid var(--glass-border-strong);
+            border-radius: var(--radius-xl);
+            width: 100%;
             max-width: 400px;
             overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-            animation: modalSlideUp 0.3s ease-out;
+            box-shadow: var(--glass-specular), var(--shadow-soft);
         }
-        @keyframes modalSlideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
+
         .ai-modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 18px 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            background: var(--glass-thin);
         }
+
         .ai-modal-header h3 {
-            font-size: 1rem;
-            color: var(--accent-color, #00f3ff);
-            font-weight: 600;
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 8px;
         }
+
+        .ai-modal-header h3 i { color: var(--accent-text); }
+
         .ai-modal-close {
-            background: none;
-            border: none;
-            color: var(--text-secondary, #a0a6b1);
-            font-size: 1.4rem;
+            background: var(--pill-active-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
             cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 8px;
-            transition: 0.2s;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .ai-modal-close:hover {
-            background: rgba(255,255,255,0.08);
-            color: #fff;
-        }
+
         .ai-modal-body {
-            padding: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
+            gap: 10px;
         }
+
         .ai-label {
-            font-size: 0.78rem;
-            color: var(--text-secondary, #a0a6b1);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.05em;
             font-weight: 600;
-            margin-bottom: 8px;
         }
-        .ai-select {
+
+        .ai-select,
+        .ai-input {
             width: 100%;
-            padding: 12px 14px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #fff;
-            border-radius: 12px;
-            font-family: 'Inter', sans-serif;
+            height: 40px;
+            padding: 0 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            border-radius: 10px;
+            font-family: inherit;
             font-size: 0.9rem;
             outline: none;
-            cursor: pointer;
-            transition: 0.2s;
-            appearance: none;
-            -webkit-appearance: none;
         }
-        .ai-select:focus {
-            border-color: var(--accent-color, #00f3ff);
-            box-shadow: 0 0 12px rgba(0, 243, 255, 0.15);
-        }
+
         .ai-select option {
-            background: #131620;
-            color: #fff;
+            background: var(--select-option-bg);
+            color: var(--text-primary);
         }
+
         .ai-goal-badge {
-            margin-top: 16px;
-            padding: 10px 14px;
-            background: rgba(0, 243, 255, 0.06);
-            border: 1px solid rgba(0, 243, 255, 0.12);
+            padding: 9px 12px;
+            background: rgba(var(--accent-rgb), 0.10);
+            border: 1px solid rgba(var(--accent-rgb), 0.22);
             border-radius: 10px;
             font-size: 0.82rem;
-            color: var(--accent-color, #00f3ff);
+            color: var(--accent-text);
             display: flex;
             align-items: center;
             gap: 8px;
         }
-        .ai-goal-badge strong {
-            text-transform: capitalize;
-        }
+
+        .ai-goal-badge strong { text-transform: capitalize; }
+
         .ai-generate-confirm-btn {
-            margin-top: 18px;
-            padding: 14px;
-            background: linear-gradient(135deg, var(--accent-color, #00f3ff), var(--accent-purple, #9d4edd));
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: 700;
+            margin-top: 6px;
+            height: 42px;
+            padding: 0 18px;
+            background: var(--accent-btn-bg);
+            color: var(--accent-btn-fg);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            font-size: 0.9rem;
+            font-weight: 650;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.2s;
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 8px;
-            letter-spacing: 0.5px;
         }
-        .ai-generate-confirm-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 243, 255, 0.3);
-        }
-        .ai-generate-confirm-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
+
         .ai-generate-status {
-            margin-top: 12px;
-            padding: 10px;
+            padding: 9px 12px;
             text-align: center;
             font-size: 0.82rem;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            border-radius: 10px;
+            background: var(--glass-thin);
+            border: 1px solid var(--glass-border);
         }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        
-        <div class="top-nav">
-            <a href="/dashboard" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
-            <h2><i class="fa-solid fa-dumbbell"></i> Workout</h2>
-            <div id="date-display" style="color: var(--text-secondary); font-size: 0.82rem; font-weight: 500;"></div>
-        </div>
+    <div class="app-shell">
 
-        <div id="loading-spinner" class="loader">
-            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading workout...
-        </div>
+        <!-- Desktop Sidebar -->
+        <aside class="desktop-sidebar" aria-label="Primary Navigation">
+            <a href="/dashboard" class="sidebar-brand">
+                <div class="brand-mark">
+                    <img src="/assets/favicon.png" alt="BioNexus">
+                </div>
+                <div class="brand-mark-text">
+                    <strong>Bio<span>Nexus</span></strong>
+                    <small>Personal Health</small>
+                </div>
+            </a>
 
-        <div id="workout-content" style="display: none; flex-direction: column; gap: 18px;">
-            
-            <!-- Stats Ribbon -->
-            <div class="stats-ribbon">
-                <div class="stat-chip">
-                    <div class="stat-val" id="stat-exercises">0</div>
-                    <div class="stat-label">Exercises</div>
+            <div class="sidebar-section-label">Workspace</div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="sidebar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+                <a href="/workout" class="sidebar-link active"><i class="fa-solid fa-dumbbell"></i><span>Workout</span></a>
+                <a href="/stats" class="sidebar-link"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a>
+                <a href="/diet" class="sidebar-link"><i class="fa-solid fa-utensils"></i><span>Nutrition</span></a>
+                <a href="/cyber-doc" class="sidebar-link"><i class="fa-solid fa-user-doctor"></i><span>Cyber-Doc AI</span></a>
+
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-section-label">Account</div>
+                <a href="/profile" class="sidebar-link"><i class="fa-regular fa-user"></i><span>Profile</span></a>
+                <a href="/settings" class="sidebar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="/dashboard?log=1" class="sidebar-cta-btn">
+                    <i class="fa-solid fa-plus"></i> Log Health Data
+                </a>
+            </div>
+        </aside>
+
+        <div class="app-container">
+
+            <div class="top-nav">
+                <div class="top-nav-left">
+                    <a href="/dashboard" class="back-btn" aria-label="Back to Dashboard"><i class="fa-solid fa-arrow-left"></i></a>
+                    <h2><i class="fa-solid fa-dumbbell"></i> Workout</h2>
                 </div>
-                <div class="stat-chip">
-                    <div class="stat-val" id="stat-volume">0<small style="font-size: 0.7rem; color: var(--text-secondary);">kg</small></div>
-                    <div class="stat-label">Volume</div>
-                </div>
-                <div class="stat-chip">
-                    <div class="stat-val" id="stat-calories">0</div>
-                    <div class="stat-label">Est. Cal</div>
-                </div>
+                <div id="date-display" class="top-nav-meta">Today</div>
             </div>
 
-            <!-- Progress Ring -->
-            <div class="progress-section">
-                <div class="progress-ring-wrapper">
-                    <svg viewBox="0 0 150 150">
-                        <defs>
-                            <linearGradient id="workout-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" style="stop-color: var(--accent-color);" />
-                                <stop offset="100%" style="stop-color: var(--accent-green);" />
-                            </linearGradient>
-                        </defs>
-                        <circle class="ring-bg" cx="75" cy="75" r="65"></circle>
-                        <circle class="ring-fill" id="progress-circle" cx="75" cy="75" r="65"></circle>
-                    </svg>
-                    <div class="progress-text">
-                        <h3 id="progress-text">0%</h3>
-                        <p>Completed</p>
+            <div id="loading-spinner" class="loader">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>Loading workout routine...</span>
+            </div>
+
+            <div id="workout-content" class="workout-content">
+
+                <div class="workout-summary-col">
+                    <div class="workout-overview-card bn-glass-glint bn-spring-in">
+                        <div class="progress-section">
+                            <div class="progress-ring-wrapper">
+                                <svg viewBox="0 0 150 150">
+                                    <defs>
+                                        <linearGradient id="workout-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color: var(--accent-color);" />
+                                            <stop offset="100%" style="stop-color: var(--accent-green);" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="ring-ticks" cx="75" cy="75" r="72"></circle>
+                                    <circle class="ring-bg" cx="75" cy="75" r="65"></circle>
+                                    <circle class="ring-fill" id="progress-circle" cx="75" cy="75" r="65"></circle>
+                                </svg>
+                                <div class="progress-text">
+                                    <h3 id="progress-text">0%</h3>
+                                    <p>Done</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stats-ribbon">
+                            <div class="stat-chip">
+                                <div class="stat-val" id="stat-exercises">0</div>
+                                <div class="stat-label">Moves</div>
+                            </div>
+                            <div class="stat-chip">
+                                <div class="stat-val" id="stat-volume">0<small style="font-size: 0.68rem; color: var(--text-secondary);">kg</small></div>
+                                <div class="stat-label">Volume</div>
+                            </div>
+                            <div class="stat-chip">
+                                <div class="stat-val" id="stat-calories">0</div>
+                                <div class="stat-label">Kcal</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <button type="button" class="action-btn" id="ai-generate-btn">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Plan
+                        </button>
+                        <button type="button" class="action-btn" id="add-exercise-btn">
+                            <i class="fa-solid fa-plus"></i> Add Move
+                        </button>
+                        <button type="button" class="action-btn" id="rest-timer-btn">
+                            <i class="fa-solid fa-stopwatch"></i> Rest Timer
+                        </button>
+                        <button type="button" class="action-btn" id="reset-workout-btn">
+                            <i class="fa-solid fa-rotate-right"></i> Reset
+                        </button>
+                    </div>
+
+                    <div class="rest-timer" id="rest-timer">
+                        <div class="timer-label">Rest Between Sets</div>
+                        <div class="timer-display" id="timer-display">1:30</div>
+                        <div class="timer-controls">
+                            <button type="button" class="timer-btn secondary" onclick="adjustTimer(-15)">-15s</button>
+                            <button type="button" class="timer-btn primary" id="timer-start-btn">Start</button>
+                            <button type="button" class="timer-btn secondary" onclick="adjustTimer(15)">+15s</button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Filter Tabs -->
-            <div class="filter-tabs" id="filter-tabs">
-                <button class="filter-tab active" data-filter="all">All</button>
-                <button class="filter-tab" data-filter="chest">Chest</button>
-                <button class="filter-tab" data-filter="back">Back</button>
-                <button class="filter-tab" data-filter="legs">Legs</button>
-                <button class="filter-tab" data-filter="arms">Arms</button>
-                <button class="filter-tab" data-filter="abs">Abs</button>
-                <button class="filter-tab" data-filter="freehand">Freehand</button>
-                <button class="filter-tab" data-filter="cardio">Cardio</button>
-                <button class="filter-tab" data-filter="fatburn">Fat Burn</button>
-            </div>
+                <div class="workout-exercises-col">
+                    <div class="filter-tabs" id="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">All</button>
+                        <button class="filter-tab" data-filter="chest">Chest</button>
+                        <button class="filter-tab" data-filter="back">Back</button>
+                        <button class="filter-tab" data-filter="legs">Legs</button>
+                        <button class="filter-tab" data-filter="arms">Arms</button>
+                        <button class="filter-tab" data-filter="abs">Abs</button>
+                        <button class="filter-tab" data-filter="freehand">Freehand</button>
+                        <button class="filter-tab" data-filter="cardio">Cardio</button>
+                        <button class="filter-tab" data-filter="fatburn">Fat Burn</button>
+                    </div>
 
-            <!-- Action Buttons -->
-            <div class="action-row">
-                <button class="action-btn" id="ai-generate-btn">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Generate
-                </button>
-                <button class="action-btn" id="rest-timer-btn">
-                    <i class="fa-solid fa-stopwatch"></i> Rest Timer
-                </button>
-                <button class="action-btn" id="reset-workout-btn">
-                    <i class="fa-solid fa-rotate-right"></i> Reset
-                </button>
-            </div>
-
-            <!-- Rest Timer Widget -->
-            <div class="rest-timer" id="rest-timer">
-                <div class="timer-label">Rest Between Sets</div>
-                <div class="timer-display" id="timer-display">1:30</div>
-                <div class="timer-controls">
-                    <button class="timer-btn secondary" onclick="adjustTimer(-15)">-15s</button>
-                    <button class="timer-btn primary" id="timer-start-btn">Start</button>
-                    <button class="timer-btn secondary" onclick="adjustTimer(15)">+15s</button>
+                    <div class="workout-list" id="workout-list"></div>
                 </div>
+
+                <button class="complete-btn" id="complete-btn">
+                    <i class="fa-solid fa-lock"></i> Complete Workout
+                </button>
             </div>
 
-            <!-- Exercise List -->
-            <div class="workout-list" id="workout-list"></div>
-
-            <!-- Complete Button -->
-            <button class="complete-btn" id="complete-btn">
-                <i class="fa-solid fa-lock"></i> Complete Workout
-            </button>
         </div>
-
     </div>
 
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
+    <!-- Custom Add Exercise Modal -->
+    <div id="add-exercise-modal" class="ai-muscle-modal">
+        <div class="ai-modal-content">
+            <div class="ai-modal-header">
+                <h3><i class="fa-solid fa-plus-circle"></i> Add Custom Exercise</h3>
+                <button type="button" class="ai-modal-close" id="close-add-exercise-modal">&times;</button>
+            </div>
+            <form id="add-exercise-form" class="ai-modal-body">
+                <label class="ai-label" for="custom-ex-name">Exercise Name</label>
+                <input type="text" id="custom-ex-name" class="ai-input" placeholder="e.g. Lat Pulldown" required>
+
+                <label class="ai-label" for="custom-ex-muscle">Muscle Group</label>
+                <select id="custom-ex-muscle" class="ai-select">
+                    <option value="Chest & Triceps">Chest & Triceps</option>
+                    <option value="Back & Biceps">Back & Biceps</option>
+                    <option value="Quads & Glutes">Legs & Glutes</option>
+                    <option value="Shoulders & Arms">Shoulders & Arms</option>
+                    <option value="Core & Abs">Core & Abs</option>
+                    <option value="Cardio & Endurance">Cardio & Endurance</option>
+                </select>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label class="ai-label" for="custom-ex-sets">Sets</label>
+                        <input type="number" id="custom-ex-sets" class="ai-input" value="3" min="1" max="10" required>
+                    </div>
+                    <div>
+                        <label class="ai-label" for="custom-ex-reps">Reps</label>
+                        <input type="number" id="custom-ex-reps" class="ai-input" value="10" min="1" max="100" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="ai-generate-confirm-btn">
+                    <i class="fa-solid fa-plus"></i> Add to Today's Workout
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- iPhone Floating Liquid Glass Tab Dock -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
         <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
         <a href="/workout" class="nav-item active"><i class="fa-solid fa-dumbbell"></i><span>Workout</span></a>
         <div class="nav-center-dock">
-            <button id="add-data-btn" class="nav-fab-btn" onclick="window.location.href='/dashboard'"><i class="fa-solid fa-plus"></i></button>
+            <button id="add-data-btn" class="nav-fab-btn" onclick="window.location.href='/dashboard?log=1'" aria-label="Log Health Data"><i class="fa-solid fa-plus"></i></button>
         </div>
         <a href="/stats" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>Stats</span></a>
         <a href="/diet" class="nav-item"><i class="fa-solid fa-utensils"></i><span>Diet</span></a>
     </nav>
 
-    <script src="js/workout.js"></script>
+    <script src="js/workout.js?v=5.0"></script>
 </body>
 </html>
