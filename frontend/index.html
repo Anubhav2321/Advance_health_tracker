@@ -2,308 +2,421 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>BioNexus | Dashboard</title>
-    <meta name="description" content="BioNexus Advanced Health Tracker - AI-powered fitness and nutrition dashboard">
-    
-    <!-- Theme Loader (MUST be first) -->
-    <script src="js/theme-loader.js"></script>
+    <meta name="description" content="BioNexus Health Tracker — Nutrition, workouts, analytics, and clinical insights">
 
-    <!-- Favicon Link -->
+    <script src="js/theme-loader.js?v=5.1"></script>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/style.css?v=5.1">
+    <link rel="stylesheet" href="css/dashboard.css?v=5.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-    <div class="app-container">
-        
-        <header class="app-header">
-            <div class="header-title">
-                <h1>Bio<span>Nexus</span></h1>
-            </div>
-            
-            <div class="profile-container">
-                <button class="profile-btn" id="profile-btn" aria-label="User Profile">
-                    <span id="profile-initial">U</span>
+    <div class="app-shell">
+
+        <!-- Desktop Sidebar -->
+        <aside class="desktop-sidebar" aria-label="Primary Navigation">
+            <a href="/dashboard" class="sidebar-brand">
+                <div class="brand-mark">
+                    <img src="/assets/favicon.png" alt="BioNexus">
+                </div>
+                <div class="brand-mark-text">
+                    <strong>Bio<span>Nexus</span></strong>
+                    <small>Personal Health</small>
+                </div>
+            </a>
+
+            <div class="sidebar-section-label">Workspace</div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="sidebar-link active"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+                <a href="/workout" class="sidebar-link"><i class="fa-solid fa-dumbbell"></i><span>Workout</span></a>
+                <a href="/stats" class="sidebar-link"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a>
+                <a href="/diet" class="sidebar-link"><i class="fa-solid fa-utensils"></i><span>Nutrition</span></a>
+                <a href="/cyber-doc" class="sidebar-link"><i class="fa-solid fa-user-doctor"></i><span>Cyber-Doc AI</span></a>
+
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-section-label">Account</div>
+                <a href="/profile" class="sidebar-link"><i class="fa-regular fa-user"></i><span>Profile</span></a>
+                <a href="/settings" class="sidebar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="sidebar-cta-btn js-open-log-modal">
+                    <i class="fa-solid fa-plus"></i> Log Health Data
                 </button>
-                
-                <div class="profile-dropdown hidden" id="profile-menu">
-                    <a href="/profile" class="dropdown-item"><i class="fa-regular fa-user"></i> Show Profile</a>
-                    <a href="/settings" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
-                    <div class="dropdown-divider"></div>
-                    <a href="#" class="dropdown-item text-danger" id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                </div>
             </div>
-        </header>
+        </aside>
 
-        <main class="dashboard-content" id="main-content">
-            
-            <section class="greeting-section">
-                <h2 class="greeting-text">Welcome back, <span id="user-greeting-name">User</span></h2>
-                <p class="current-date" id="current-date">Today's Overview</p>
-            </section>
+        <div class="app-container">
 
-            <!-- === Daily Nutrition Card with SVG Ring === -->
-            <section class="premium-macro-card">
-                <div class="macro-header">
-                    <h3>Daily Nutrition</h3>
-                    <span class="goal-badge" id="ui-goal-badge">Daily Plan</span>
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>Bio<span>Nexus</span></h1>
+                    <p class="header-subtitle">Daily Overview & Health Metrics</p>
                 </div>
-                
-                <div class="macro-main">
-                    <div class="calorie-ring-wrapper">
-                        <svg class="calorie-ring-svg" viewBox="0 0 120 120">
-                            <defs>
-                                <linearGradient id="calorie-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" id="grad-stop-1" style="stop-color: var(--accent-color);" />
-                                    <stop offset="100%" id="grad-stop-2" style="stop-color: var(--accent-purple);" />
-                                </linearGradient>
-                            </defs>
-                            <circle class="calorie-ring-bg" cx="60" cy="60" r="50"></circle>
-                            <circle class="calorie-ring-fill" id="calorie-ring" cx="60" cy="60" r="50"></circle>
-                        </svg>
-                        <div class="cal-value">
-                            <h2 id="val-calories">0</h2>
-                            <p>kcal left</p>
-                        </div>
-                    </div>
-                    
-                    <div class="macro-details">
-                        <div class="macro-item">
-                            <div class="macro-info"><span>Protein</span> <span class="m-val" id="ui-protein">--g</span></div>
-                            <div class="m-track"><div class="m-fill bg-purple" id="bar-protein" style="width: 0%;"></div></div>
-                        </div>
-                        <div class="macro-item">
-                            <div class="macro-info"><span>Carbs</span> <span class="m-val" id="ui-carbs">--g</span></div>
-                            <div class="m-track"><div class="m-fill bg-cyan" id="bar-carbs" style="width: 0%;"></div></div>
-                        </div>
-                        <div class="macro-item">
-                            <div class="macro-info"><span>Fats</span> <span class="m-val" id="ui-fats">--g</span></div>
-                            <div class="m-track"><div class="m-fill bg-orange" id="bar-fats" style="width: 0%;"></div></div>
-                        </div>
-                        <div class="macro-item">
-                            <div class="macro-info"><span>Water</span> <span class="m-val" id="ui-macro-water">--L</span></div>
-                            <div class="m-track"><div class="m-fill bg-green" id="bar-water" style="width: 0%;"></div></div>
+
+                <div class="header-actions-group">
+                    <button type="button" class="header-ria-btn" id="header-ria-btn" aria-label="Open RIA Assistant">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> RIA
+                    </button>
+
+                    <div class="profile-container">
+                        <button class="profile-btn" id="profile-btn" aria-label="User Profile">
+                            <span id="profile-initial">U</span>
+                        </button>
+
+                        <div class="profile-dropdown hidden" id="profile-menu">
+                            <a href="/profile" class="dropdown-item"><i class="fa-regular fa-user"></i> Profile</a>
+                            <a href="/settings" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger" id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
                         </div>
                     </div>
                 </div>
-            </section>
+            </header>
 
-            <!-- === Cyber-Doc AI Banner === -->
-            <section class="cyber-doc-section">
-                <div class="glass-card cyber-doc-card" onclick="window.location.href='/cyber-doc'">
-                    <div class="card-icon-wrapper">
-                        <i class="fa-solid fa-user-doctor cyber-icon"></i>
-                    </div>
-                    <div class="card-info">
-                        <h3>Cyber-Doc AI</h3>
-                        <p>Initialize symptom analysis & diagnostics</p>
-                    </div>
-                    <div class="status-indicator">
-                        <span class="pulse-dot"></span> Online
-                    </div>
-                </div>
-            </section>
+            <main class="dashboard-content" id="main-content">
 
-            <!-- === Lifestyle Metrics === -->
-            <section class="lifestyle-section">
-                <h3 class="section-title">Lifestyle Goals</h3>
-                <div class="metrics-grid">
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <i class="fa-solid fa-shoe-prints" style="color: var(--accent-green);"></i>
-                            <span>Walk</span>
-                        </div>
-                        <div class="metric-value">
-                            <h3 id="val-steps">0</h3> <p>/ 10k</p>
-                        </div>
+                <section class="greeting-section">
+                    <div class="greeting-copy">
+                        <h2 class="greeting-text">Welcome back, <span id="user-greeting-name">User</span></h2>
+                        <p class="current-date" id="current-date">Today's Overview</p>
                     </div>
-
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <i class="fa-solid fa-droplet" style="color: var(--accent-color);"></i>
-                            <span>Water</span>
-                        </div>
-                        <div class="metric-value">
-                            <h3 id="val-water">0</h3> <p>Liters</p>
-                        </div>
+                    <div class="quick-actions-pills">
+                        <a href="/diet" class="pill-link"><i class="fa-solid fa-camera"></i> Scan Meal</a>
+                        <a href="/workout" class="pill-link"><i class="fa-solid fa-dumbbell"></i> Workout</a>
                     </div>
+                </section>
 
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <i class="fa-solid fa-moon" style="color: var(--accent-purple);"></i>
-                            <span>Sleep</span>
-                        </div>
-                        <div class="metric-value">
-                            <h3 id="val-sleep">0</h3> <p>Hours</p>
-                        </div>
-                    </div>
+                <!-- Daily Check-in Badges (shows mood/energy/HR when logged) -->
+                <div class="checkin-badges-row" id="checkin-badges-row"></div>
 
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <i class="fa-solid fa-fire" style="color: var(--accent-red, #ef4444);"></i>
-                            <span>Burned</span>
-                        </div>
-                        <div class="metric-value">
-                            <h3 id="val-move">0</h3> <p>kcal</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
+                <div class="dashboard-bento">
 
-        <!-- === Floating RIA Bot Button === -->
-        <button class="ria-bot-btn" id="ria-bot-btn" aria-label="Talk to RIA AI">
-            <div class="cute-robot">
-                <div class="robot-antenna"></div>
-                <div class="robot-ear left"></div>
-                <div class="robot-ear right"></div>
-                <div class="robot-head">
-                    <div class="robot-face">
-                        <div class="robot-eye left"></div>
-                        <div class="robot-eye right"></div>
-                        <div class="robot-blush left"></div>
-                        <div class="robot-blush right"></div>
-                        <div class="robot-mouth"></div>
-                    </div>
-                </div>
-            </div>
-        </button>
-
-        <!-- === RIA Chat Modal === -->
-        <div id="ria-chat-modal" class="modal-overlay hidden">
-            <div class="ria-chat-box">
-                <div class="ria-chat-header">
-                    <div class="ria-profile">
-                        <div class="ria-avatar"><i class="fa-solid fa-robot"></i></div>
-                        <div class="ria-info"><h3>RIA AI</h3><p>Online & Ready</p></div>
-                    </div>
-                    <button id="close-ria-modal" class="close-btn">&times;</button>
-                </div>
-                <div class="ria-chat-body">
-                    <div class="chat-msg ria-msg">
-                        <div class="msg-bubble">Hi! <i class="fa-solid fa-hand" style="color:var(--accent-color);"></i> I'm RIA, your personal health AI. How can I assist you with your fitness goals today?</div>
-                    </div>
-                </div>
-                <div class="ria-chat-footer">
-                    <button class="mic-btn"><i class="fa-solid fa-microphone"></i></button>
-                    <input type="text" placeholder="Ask RIA anything..." class="chat-input">
-                    <button class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
-                </div>
-            </div>
-        </div>
-
-        <!-- === Enhanced Log Health Data Modal === -->
-        <div id="data-modal" class="modal-overlay hidden">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2><i class="fa-solid fa-heart-pulse"></i> Log Health Data</h2>
-                    <button id="close-data-modal" class="close-btn">&times;</button>
-                </div>
-                
-                <div class="modal-tabs">
-                    <button class="modal-tab active" data-tab="quick"><i class="fa-solid fa-bolt"></i> Quick Log</button>
-                    <button class="modal-tab" data-tab="detailed"><i class="fa-solid fa-chart-simple"></i> Detailed</button>
-                </div>
-
-                <div class="modal-body">
-                    <!-- Quick Log Tab -->
-                    <div class="tab-panel active" id="tab-quick">
-                        <form id="health-form">
-                            <div class="tab-panel active" style="display: flex; flex-direction: column; gap: 14px;">
-                                <div class="input-group">
-                                    <label><i class="fa-solid fa-fire-flame-curved"></i> Calories Eaten</label>
-                                    <input type="number" id="input-cal" placeholder="e.g., 500 kcal" min="0">
-                                </div>
-                                <div class="input-row">
-                                    <div class="input-group">
-                                        <label><i class="fa-solid fa-droplet"></i> Water</label>
-                                        <input type="number" step="0.1" id="input-water" placeholder="Liters" min="0">
-                                    </div>
-                                    <div class="input-group">
-                                        <label><i class="fa-solid fa-moon"></i> Sleep</label>
-                                        <input type="number" step="0.1" id="input-sleep" placeholder="Hours" min="0">
-                                    </div>
-                                </div>
-                                <div class="input-group">
-                                    <label><i class="fa-solid fa-shoe-prints"></i> Steps</label>
-                                    <input type="number" id="input-steps" placeholder="e.g., 8500" min="0">
-                                </div>
-                                <button type="submit" class="submit-btn" id="submit-health-btn">
-                                    <i class="fa-solid fa-bolt"></i> Sync & Analyze
-                                </button>
+                    <!-- Daily Nutrition Card with Dual Apple Fitness SVG Rings -->
+                    <section class="premium-macro-card bn-glass-glint bn-spring-in" style="animation-delay: 40ms;">
+                        <div class="macro-header">
+                            <div class="macro-header-title">
+                                <h3>Daily Nutrition</h3>
+                                <p>Calorie budget & macro targets</p>
                             </div>
-                        </form>
-                    </div>
+                            <span class="goal-badge" id="ui-goal-badge">Daily Plan</span>
+                        </div>
 
-                    <!-- Detailed Log Tab -->
-                    <div class="tab-panel" id="tab-detailed">
-                        <form id="detailed-health-form">
-                            <div style="display: flex; flex-direction: column; gap: 14px;">
-                                <div class="input-group">
-                                    <label><i class="fa-solid fa-face-smile"></i> How are you feeling?</label>
-                                    <div class="mood-selector" id="mood-selector">
-                                        <div class="mood-option" data-mood="great">😄<span>Great</span></div>
-                                        <div class="mood-option" data-mood="good">🙂<span>Good</span></div>
-                                        <div class="mood-option" data-mood="okay">😐<span>Okay</span></div>
-                                        <div class="mood-option" data-mood="low">😔<span>Low</span></div>
-                                        <div class="mood-option" data-mood="bad">😫<span>Bad</span></div>
-                                    </div>
+                        <div class="macro-main">
+                            <div class="calorie-ring-wrapper">
+                                <svg class="calorie-ring-svg" viewBox="0 0 120 120">
+                                    <defs>
+                                        <linearGradient id="calorie-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" id="grad-stop-1" style="stop-color: var(--accent-color);" />
+                                            <stop offset="100%" id="grad-stop-2" style="stop-color: var(--accent-purple);" />
+                                        </linearGradient>
+                                        <linearGradient id="hydration-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color: var(--accent-green);" />
+                                            <stop offset="100%" style="stop-color: var(--accent-color);" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="calorie-ring-ticks" cx="60" cy="60" r="57"></circle>
+                                    <circle class="calorie-ring-bg" cx="60" cy="60" r="50"></circle>
+                                    <circle class="calorie-ring-fill" id="calorie-ring" cx="60" cy="60" r="50"></circle>
+                                    <circle class="inner-ring-bg" cx="60" cy="60" r="39"></circle>
+                                    <circle class="inner-ring-fill" id="hydration-ring" cx="60" cy="60" r="39"></circle>
+                                </svg>
+                                <div class="cal-value">
+                                    <h2 id="val-calories">0</h2>
+                                    <p>kcal left</p>
                                 </div>
-
-                                <div class="input-group">
-                                    <label><i class="fa-solid fa-battery-three-quarters"></i> Energy Level</label>
-                                    <div class="energy-selector" id="energy-selector">
-                                        <div class="energy-bar" data-level="1" title="Very Low"></div>
-                                        <div class="energy-bar" data-level="2" title="Low"></div>
-                                        <div class="energy-bar" data-level="3" title="Normal"></div>
-                                        <div class="energy-bar" data-level="4" title="High"></div>
-                                        <div class="energy-bar" data-level="5" title="Peak"></div>
-                                    </div>
-                                </div>
-
-                                <div class="input-row">
-                                    <div class="input-group">
-                                        <label><i class="fa-solid fa-weight-scale"></i> Weight</label>
-                                        <input type="number" step="0.1" id="input-weight" placeholder="Kg" min="0">
-                                    </div>
-                                    <div class="input-group">
-                                        <label><i class="fa-solid fa-heart"></i> Heart Rate</label>
-                                        <input type="number" id="input-heart-rate" placeholder="BPM" min="0">
-                                    </div>
-                                </div>
-
-                                <div class="input-group">
-                                    <label><i class="fa-solid fa-note-sticky"></i> Notes</label>
-                                    <textarea id="input-notes" placeholder="How was your day? Any symptoms?"></textarea>
-                                </div>
-
-                                <button type="submit" class="submit-btn" id="submit-detailed-btn">
-                                    <i class="fa-solid fa-database"></i> Save Detailed Log
-                                </button>
                             </div>
-                        </form>
+
+                            <div class="macro-details">
+                                <div class="macro-item">
+                                    <div class="macro-info"><span>Protein</span> <span class="m-val" id="ui-protein">--g</span></div>
+                                    <div class="m-track"><div class="m-fill bg-purple" id="bar-protein" style="width: 0%;"></div></div>
+                                </div>
+                                <div class="macro-item">
+                                    <div class="macro-info"><span>Carbs</span> <span class="m-val" id="ui-carbs">--g</span></div>
+                                    <div class="m-track"><div class="m-fill bg-cyan" id="bar-carbs" style="width: 0%;"></div></div>
+                                </div>
+                                <div class="macro-item">
+                                    <div class="macro-info"><span>Fats</span> <span class="m-val" id="ui-fats">--g</span></div>
+                                    <div class="m-track"><div class="m-fill bg-orange" id="bar-fats" style="width: 0%;"></div></div>
+                                </div>
+                                <div class="macro-item">
+                                    <div class="macro-info"><span>Water</span> <span class="m-val" id="ui-macro-water">--L</span></div>
+                                    <div class="m-track"><div class="m-fill bg-green" id="bar-water" style="width: 0%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Right Bento Stack -->
+                    <div class="dashboard-side-stack">
+                        <section class="cyber-doc-section bn-spring-in" style="animation-delay: 95ms;">
+                            <div class="cyber-doc-card bn-glass-glint" onclick="window.location.href='/cyber-doc'">
+                                <div class="card-icon-wrapper">
+                                    <i class="fa-solid fa-user-doctor cyber-icon"></i>
+                                </div>
+                                <div class="card-info">
+                                    <h3>Cyber-Doc AI</h3>
+                                    <p>Symptom triage & clinical guidance</p>
+                                </div>
+                                <div class="status-indicator">
+                                    <span class="bn-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                                    <span>Online</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="ria-quick-card bn-glass-glint bn-spring-in" style="animation-delay: 140ms;" onclick="document.getElementById('ria-bot-btn').click()">
+                            <div class="ria-quick-icon">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>RIA Health Coach</h3>
+                                <p>Advice on meals, sleep & habits</p>
+                            </div>
+                            <div class="ria-quick-action">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- Lifestyle Metrics + 1-Tap Quick Actions -->
+                    <section class="lifestyle-section">
+                        <div class="section-header-row">
+                            <h3 class="section-title">Daily Activity & Recovery</h3>
+                            <span class="section-hint">Quick tap to add</span>
+                        </div>
+                        <div class="metrics-grid">
+                            <div class="metric-card bn-glass-glint bn-spring-in" style="animation-delay: 165ms;">
+                                <div class="metric-header">
+                                    <div class="metric-icon-chip" style="color: var(--accent-green);">
+                                        <i class="fa-solid fa-shoe-prints"></i>
+                                    </div>
+                                    <span>Steps</span>
+                                    <span class="bn-wave-bars metric-header-viz" style="color: var(--accent-green);" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                                </div>
+                                <div class="metric-value">
+                                    <h3 id="val-steps">0</h3> <p>/ 10k</p>
+                                </div>
+                                <div class="metric-quick-btns">
+                                    <button type="button" class="mini-inc-btn" data-quick-steps="1000">+1k</button>
+                                    <button type="button" class="mini-inc-btn" data-quick-steps="2500">+2.5k</button>
+                                </div>
+                            </div>
+
+                            <div class="metric-card metric-card-water bn-glass-glint bn-spring-in" style="animation-delay: 205ms;">
+                                <svg class="metric-wave-bg" viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0,22 C30,10 60,34 90,22 C120,10 150,34 180,22 C210,10 240,34 240,22 L240,44 L0,44 Z" fill="currentColor"></path>
+                                </svg>
+                                <div class="metric-header">
+                                    <div class="metric-icon-chip" style="color: var(--accent-text);">
+                                        <i class="fa-solid fa-droplet"></i>
+                                    </div>
+                                    <span>Water</span>
+                                </div>
+                                <div class="metric-value">
+                                    <h3 id="val-water">0</h3> <p>Liters</p>
+                                </div>
+                                <div class="metric-quick-btns">
+                                    <button type="button" class="mini-inc-btn" data-quick-water="0.25">+250ml</button>
+                                    <button type="button" class="mini-inc-btn" data-quick-water="0.5">+500ml</button>
+                                </div>
+                            </div>
+
+                            <div class="metric-card bn-glass-glint bn-spring-in" style="animation-delay: 245ms;">
+                                <div class="metric-header">
+                                    <div class="metric-icon-chip" style="color: var(--accent-purple);">
+                                        <i class="fa-solid fa-moon"></i>
+                                    </div>
+                                    <span>Sleep</span>
+                                    <svg class="metric-spark-svg" viewBox="0 0 46 18" aria-hidden="true">
+                                        <path d="M2,13 Q11,3 20,11 T44,6" fill="none" stroke="var(--accent-purple)" stroke-width="2" stroke-linecap="round"></path>
+                                    </svg>
+                                </div>
+                                <div class="metric-value">
+                                    <h3 id="val-sleep">0</h3> <p>Hours</p>
+                                </div>
+                                <div class="metric-quick-btns">
+                                    <button type="button" class="mini-inc-btn js-open-log-modal">Log Sleep</button>
+                                </div>
+                            </div>
+
+                            <div class="metric-card bn-glass-glint bn-spring-in" style="animation-delay: 285ms;">
+                                <div class="metric-header">
+                                    <div class="metric-icon-chip" style="color: var(--accent-red);">
+                                        <i class="fa-solid fa-fire"></i>
+                                    </div>
+                                    <span>Active Burn</span>
+                                    <svg class="metric-spark-svg metric-ecg-svg" viewBox="0 0 54 18" aria-hidden="true">
+                                        <polyline points="2,10 12,10 17,4 22,15 27,2 32,12 37,10 52,10" fill="none" stroke="var(--accent-red)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="metric-value">
+                                    <h3 id="val-move">0</h3> <p>kcal</p>
+                                </div>
+                                <div class="metric-quick-btns">
+                                    <button type="button" class="mini-inc-btn js-open-log-modal" data-open-detailed="1">Check-in</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
                 </div>
-            </div>
+            </main>
+
         </div>
-
-        <!-- === Bottom Navigation === -->
-        <nav class="bottom-nav">
-            <a href="/dashboard" class="nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
-            <a href="/workout" class="nav-item"><i class="fa-solid fa-dumbbell"></i><span>Workout</span></a>
-            <div class="nav-center-dock">
-                <button id="add-data-btn" class="nav-fab-btn"><i class="fa-solid fa-plus"></i></button>
-            </div>
-            <a href="/stats" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>Stats</span></a>
-            <a href="/diet" class="nav-item"><i class="fa-solid fa-utensils"></i><span>Diet</span></a>
-        </nav>
-
     </div>
 
-    <script src="js/dashboard.js?v=3.0"></script>
+    <!-- Desktop Floating RIA Bot Button -->
+    <button class="ria-bot-btn" id="ria-bot-btn" aria-label="Talk to RIA AI">
+        <div class="cute-robot">
+            <div class="robot-antenna"></div>
+            <div class="robot-ear left"></div>
+            <div class="robot-ear right"></div>
+            <div class="robot-head">
+                <div class="robot-face">
+                    <div class="robot-eye left"></div>
+                    <div class="robot-eye right"></div>
+                    <div class="robot-blush left"></div>
+                    <div class="robot-blush right"></div>
+                    <div class="robot-mouth"></div>
+                </div>
+            </div>
+        </div>
+    </button>
+
+    <!-- RIA Chat Modal -->
+    <div id="ria-chat-modal" class="modal-overlay hidden">
+        <div class="ria-chat-box">
+            <div class="ria-chat-header">
+                <div class="ria-profile">
+                    <div class="ria-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="ria-info"><h3>RIA Assistant</h3><p>Online & Ready</p></div>
+                </div>
+                <button id="close-ria-modal" class="close-btn" aria-label="Close">&times;</button>
+            </div>
+            <div class="ria-chat-body">
+                <div class="chat-msg ria-msg">
+                    <div class="msg-bubble">Hi! I'm RIA, your personal health coach. Ask me anything about meals, workouts, hydration, or sleep.</div>
+                </div>
+            </div>
+            <div class="ria-chat-footer">
+                <button class="mic-btn" type="button" aria-label="Voice Input"><i class="fa-solid fa-microphone"></i></button>
+                <input type="text" placeholder="Ask RIA anything..." class="chat-input">
+                <button class="send-btn" type="button" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Health Data Modal -->
+    <div id="data-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-heart-pulse"></i> Log Health Data</h2>
+                <button id="close-data-modal" class="close-btn" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="quick"><i class="fa-solid fa-bolt"></i> Quick Log</button>
+                <button class="modal-tab" data-tab="detailed"><i class="fa-solid fa-chart-simple"></i> Detailed</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Quick Log Tab -->
+                <div class="tab-panel active" id="tab-quick">
+                    <form id="health-form">
+                        <div class="tab-panel active" style="display: flex; flex-direction: column; gap: 12px;">
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-fire-flame-curved"></i> Calories Eaten</label>
+                                <input type="number" id="input-cal" placeholder="e.g., 500 kcal" min="0">
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label><i class="fa-solid fa-droplet"></i> Water (L)</label>
+                                    <input type="number" step="0.05" id="input-water" placeholder="Liters" min="0">
+                                </div>
+                                <div class="input-group">
+                                    <label><i class="fa-solid fa-moon"></i> Sleep (hrs)</label>
+                                    <input type="number" step="0.1" id="input-sleep" placeholder="Hours" min="0">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-shoe-prints"></i> Steps</label>
+                                <input type="number" id="input-steps" placeholder="e.g., 8500" min="0">
+                            </div>
+                            <button type="submit" class="submit-btn" id="submit-health-btn">
+                                <i class="fa-solid fa-check"></i> Save Daily Metrics
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Detailed Log Tab -->
+                <div class="tab-panel" id="tab-detailed">
+                    <form id="detailed-health-form">
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-face-smile"></i> How are you feeling?</label>
+                                <div class="mood-selector" id="mood-selector">
+                                    <div class="mood-option" data-mood="great">😄<span>Great</span></div>
+                                    <div class="mood-option" data-mood="good">🙂<span>Good</span></div>
+                                    <div class="mood-option" data-mood="okay">😐<span>Okay</span></div>
+                                    <div class="mood-option" data-mood="low">😔<span>Low</span></div>
+                                    <div class="mood-option" data-mood="bad">😫<span>Bad</span></div>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-battery-three-quarters"></i> Energy Level</label>
+                                <div class="energy-selector" id="energy-selector">
+                                    <div class="energy-bar" data-level="1" title="Very Low"></div>
+                                    <div class="energy-bar" data-level="2" title="Low"></div>
+                                    <div class="energy-bar" data-level="3" title="Normal"></div>
+                                    <div class="energy-bar" data-level="4" title="High"></div>
+                                    <div class="energy-bar" data-level="5" title="Peak"></div>
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label><i class="fa-solid fa-weight-scale"></i> Weight (kg)</label>
+                                    <input type="number" step="0.1" id="input-weight" placeholder="Kg" min="0">
+                                </div>
+                                <div class="input-group">
+                                    <label><i class="fa-solid fa-heart"></i> Heart Rate</label>
+                                    <input type="number" id="input-heart-rate" placeholder="BPM" min="0">
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-note-sticky"></i> Notes</label>
+                                <textarea id="input-notes" placeholder="How was your day? Any symptoms?"></textarea>
+                            </div>
+
+                            <button type="submit" class="submit-btn" id="submit-detailed-btn">
+                                <i class="fa-solid fa-check"></i> Save Detailed Check-in
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- iPhone Floating Liquid Glass Tab Dock -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+        <a href="/dashboard" class="nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="/workout" class="nav-item"><i class="fa-solid fa-dumbbell"></i><span>Workout</span></a>
+        <div class="nav-center-dock">
+            <button id="add-data-btn" class="nav-fab-btn" aria-label="Log Health Data"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <a href="/stats" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>Stats</span></a>
+        <a href="/diet" class="nav-item"><i class="fa-solid fa-utensils"></i><span>Diet</span></a>
+    </nav>
+
+    <script src="js/dashboard.js?v=5.0"></script>
 </body>
 </html>
