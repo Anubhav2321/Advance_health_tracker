@@ -44,6 +44,11 @@ class FoodAnalysisRequest(BaseModel):
     user_email: str
     image_base64: str
 
+class MealDeleteRequest(BaseModel):
+    user_email: str
+    date: Optional[str] = None
+    meal_index: int
+
 # ==========================================
 # HYBRID FOOD DATABASE (MOCK)
 # ==========================================
@@ -125,6 +130,45 @@ async def get_todays_diet(user_email: str):
         return {"status": "success", "data": diet_log}
     except Exception as e:
         raise HTTPException(status_code=500, detail="Failed to fetch diet logs")
+
+
+@router.delete("/meal")
+async def delete_logged_meal(req: MealDeleteRequest):
+    """Deletes a specific meal entry from a day's diet log and recalculates totals."""
+    try:
+        db = Database.db
+        target_date = req.date or datetime.utcnow().strftime("%Y-%m-%d")
+        diet_log = await db.diet_logs.find_one({"user_email": req.user_email, "date": target_date})
+
+        if not diet_log or not diet_log.get("meals"):
+            raise HTTPException(status_code=404, detail="Diet log not found")
+
+        meals = list(diet_log["meals"])
+        if req.meal_index < 0 or req.meal_index >= len(meals):
+            raise HTTPException(status_code=400, detail="Invalid meal index")
+
+        meals.pop(req.meal_index)
+        total_cal = sum(int(m.get("total_calories", 0)) for m in meals)
+        total_pro = round(sum(float(m.get("total_protein", 0)) for m in meals), 1)
+        total_carb = round(sum(float(m.get("total_carbs", 0)) for m in meals), 1)
+        total_fat = round(sum(float(m.get("total_fats", 0)) for m in meals), 1)
+
+        await db.diet_logs.update_one(
+            {"user_email": req.user_email, "date": target_date},
+            {"$set": {
+                "meals": meals,
+                "daily_total_calories": total_cal,
+                "daily_total_protein": total_pro,
+                "daily_total_carbs": total_carb,
+                "daily_total_fats": total_fat
+            }}
+        )
+        return {"status": "success", "message": "Meal removed"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Delete meal error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to delete meal")
 
 
 # ==========================================
@@ -248,6 +292,58 @@ def get_sync_groq_client():
         return None
     return Groq(api_key=groq_api_key)
 
+def _extract_json_object(raw_text: str) -> str:
+    """Strip reasoning tags and markdown fences and extract the JSON object."""
+    import re
+    cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw_text or "").strip()
+    if "```" in cleaned:
+        json_match = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned)
+        if json_match:
+            cleaned = json_match.group(1).strip()
+        else:
+            cleaned = cleaned.replace("```json", "").replace("```", "").strip()
+    if not cleaned.startswith("{"):
+        start_idx = cleaned.find("{")
+        end_idx = cleaned.rfind("}") + 1
+        if start_idx != -1 and end_idx > start_idx:
+            cleaned = cleaned[start_idx:end_idx]
+    return cleaned
+
+
+def _prepare_image_data_url(raw_image: str) -> tuple[str | None, str | None]:
+    """Validate and preserve MIME type for a base64-encoded image."""
+    import re
+    value = (raw_image or "").strip()
+    if not value:
+        return None, "No food image provided. Please upload or capture a photo first."
+
+    mime_type = "image/jpeg"
+    b64_payload = value
+    if value.startswith("data:"):
+        header, sep, payload = value.partition(",")
+        if not sep:
+            return None, "Invalid image data format. Please re-select your photo."
+        mime_match = re.match(
+            r"^data:(image/(?:jpeg|jpg|png|webp|gif));base64$",
+            header.strip(),
+            re.IGNORECASE,
+        )
+        if mime_match:
+            detected = mime_match.group(1).lower()
+            mime_type = "image/jpeg" if detected == "image/jpg" else detected
+        b64_payload = payload.strip()
+
+    b64_payload = re.sub(r"\s+", "", b64_payload)
+    if not b64_payload:
+        return None, "Selected image is empty. Please choose another photo."
+
+    # Stay safely under Groq Vision's 4MB base64 payload limit
+    if len(b64_payload) > 5_200_000:
+        return None, "Image is too large for scanning. Please upload a smaller photo."
+
+    return f"data:{mime_type};base64,{b64_payload}", None
+
+
 @router.post("/analyze-food")
 async def analyze_food_photo(req: FoodAnalysisRequest):
     """
@@ -255,15 +351,16 @@ async def analyze_food_photo(req: FoodAnalysisRequest):
     uses Groq Vision model to identify the food and provide
     detailed nutritional analysis with health rating.
     """
+    from groq import AsyncGroq
+
     try:
         groq_api_key = os.environ.get("GROQ_API_KEY", "")
         if not groq_api_key or groq_api_key == "YOUR_GROQ_API_KEY_HERE":
             return {"status": "error", "message": "API key required for Food Analysis."}
 
-        # Prepare the image for the vision model
-        image_data = req.image_base64
-        if "," in image_data:
-            image_data = image_data.split(",")[1]
+        image_data_url, image_err = _prepare_image_data_url(req.image_base64)
+        if image_err:
+            return {"status": "error", "message": image_err}
 
         system_prompt = """You are BioNexus Nutrition AI — an expert food analyst specializing in Indian, Asian, and global cuisines.
 
@@ -280,184 +377,109 @@ You know all Indian foods: Biryani, Pulao, Khichdi, Dal (all types), Roti, Naan,
 
 {"food_name":"Exact dish name","description":"2-3 sentence description of what this dish is, its key ingredients and how it is traditionally prepared","calories":350,"protein":15.5,"carbs":45.0,"fat":12.0,"fiber":3.5,"sugar":8.0,"health_rating":7,"serving_size":"1 plate (approx 300g)","points":["Nutritional benefit of this food","Who should eat this and who should avoid","Best time of day to consume this","Cultural or regional significance","One healthy tip or alternative"]}"""
 
-        # Vision models (July 2026 Groq)
+        # Active Groq Vision models
         VISION_MODELS = [
-            "qwen/qwen3.6-27b",
+            "qwen/qwen3.8-27b",
         ]
-        
+
         raw_response = None
         vision_success = False
         last_error = ""
-        
+        client = AsyncGroq(api_key=groq_api_key)
+
         for model_id in VISION_MODELS:
             try:
-                client = Groq(api_key=groq_api_key)
-                completion = client.chat.completions.create(
+                completion = await client.chat.completions.create(
                     messages=[
                         {"role": "system", "content": system_prompt},
                         {
                             "role": "user",
                             "content": [
                                 {"type": "text", "text": user_prompt},
-                                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image_data}"}}
-                            ]
-                        }
+                                {"type": "image_url", "image_url": {"url": image_data_url}},
+                            ],
+                        },
                     ],
                     model=model_id,
                     temperature=0.2,
-                    max_tokens=800
+                    max_tokens=1200,
                 )
-                raw_response = completion.choices[0].message.content.strip()
-                vision_success = True
-                logger.info(f"Vision analysis succeeded with model: {model_id}")
-                break
+                raw_response = (completion.choices[0].message.content or "").strip()
+                if raw_response:
+                    vision_success = True
+                    logger.info(f"Vision analysis succeeded with model: {model_id}")
+                    break
             except Exception as model_err:
                 last_error = str(model_err)
                 logger.warning(f"Vision model {model_id} failed: {model_err}")
                 continue
-        
-        # Fallback: If ALL vision models fail, try to analyze via text description
-        if not vision_success:
-            logger.warning(f"All vision models failed. Last error: {last_error}")
-            try:
-                # Try to get the AI to at least provide reasonable food analysis
-                fallback_client = Groq(api_key=groq_api_key)
-                
-                fallback_prompt = """You are an expert nutritionist. The user uploaded a food photo but the vision AI couldn't process it.
 
-Based on common meals people photograph and log, provide a helpful nutritional analysis.
-Since you cannot see the image, be honest about it and provide a reasonable mid-range estimate.
+        if not vision_success or not raw_response:
+            logger.error(f"All vision models failed. Last error: {last_error}")
+            err_lower = last_error.lower()
+            if "413" in err_lower or "too large" in err_lower:
+                msg = "Image is too large for scanning. Please upload a smaller or cropped photo."
+            elif "429" in err_lower or "rate" in err_lower:
+                msg = "AI scanner is busy right now due to rate limits. Please wait a moment and try again."
+            else:
+                msg = "Could not analyze the food photo right now. Please try a clearer food photo or search for your meal above."
+            return {"status": "error", "message": msg}
 
-Respond ONLY with valid JSON (no markdown, no code fences):
-{
-  "food_name": "Unidentified Meal",
-  "description": "Could not analyze the image. Showing a general estimate for a typical home-cooked meal. Please search for your specific food in the search bar for accurate data.",
-  "calories": 400,
-  "protein": 18.0,
-  "carbs": 45.0,
-  "fat": 14.0,
-  "fiber": 4.0,
-  "sugar": 6.0,
-  "health_rating": 5,
-  "serving_size": "1 plate (approx 300g)",
-  "points": [
-    "Image analysis was unavailable — these are estimated values",
-    "For accurate tracking, use the food search feature above",
-    "Type the name of your food in the search bar for precise macros",
-    "Common meals range from 300-600 kcal per serving",
-    "Try taking a clearer, well-lit photo and retry the scanner"
-  ]
-}"""
-                
-                fallback_completion = fallback_client.chat.completions.create(
-                    messages=[{"role": "user", "content": fallback_prompt}],
-                    model="openai/gpt-oss-120b",
-                    temperature=0.3,
-                    max_tokens=400
-                )
-                raw_response = fallback_completion.choices[0].message.content.strip()
-            except Exception as fb_err:
-                logger.error(f"Fallback also failed: {fb_err}")
-                return {
-                    "status": "success",
-                    "data": {
-                        "food_name": "Analysis Unavailable",
-                        "description": "All AI models are currently busy. Please use the search bar to find your food manually.",
-                        "calories": 350, "protein": 15.0, "carbs": 40.0, "fat": 12.0,
-                        "fiber": 3.0, "sugar": 5.0, "health_rating": 5,
-                        "serving_size": "1 serving",
-                        "points": [
-                            "AI models are currently at capacity",
-                            "Use the search bar above to find your specific food",
-                            "Type food name like 'chicken breast' or 'rice' for accurate data",
-                            "Try the photo scanner again in a few minutes",
-                            "You can also manually log your meal using the search feature"
-                        ]
-                    }
-                }
+        cleaned_response = _extract_json_object(raw_response)
 
-        # Clean up response — remove thinking tags and markdown fences
-        if raw_response:
-            import re
-            # Remove <think>...</think> tags if present (Qwen reasoning mode)
-            raw_response = re.sub(r'<think>[\s\S]*?</think>', '', raw_response).strip()
-            
-            # Remove ```json ... ``` wrapper
-            if "```" in raw_response:
-                json_match = re.search(r'```(?:json)?\s*([\s\S]*?)```', raw_response)
-                if json_match:
-                    raw_response = json_match.group(1).strip()
-                else:
-                    raw_response = raw_response.replace("```json", "").replace("```", "").strip()
-            
-            # Try to extract JSON if there's extra text around it
-            if not raw_response.startswith("{"):
-                start_idx = raw_response.find("{")
-                end_idx = raw_response.rfind("}") + 1
-                if start_idx != -1 and end_idx > start_idx:
-                    raw_response = raw_response[start_idx:end_idx]
-        
         try:
-            food_data = json.loads(raw_response)
-            return {"status": "success", "data": food_data}
+            food_data = json.loads(cleaned_response)
         except json.JSONDecodeError:
-            logger.warning(f"Model returned non-JSON. Attempting AI re-parse...")
+            logger.warning("Model returned non-JSON. Attempting AI re-parse...")
             logger.debug(f"Raw: {raw_response[:500]}")
-            
-            # Retry: Ask a text model to convert the messy response into clean JSON
             try:
-                fix_client = Groq(api_key=groq_api_key)
-                fix_completion = fix_client.chat.completions.create(
+                fix_completion = await client.chat.completions.create(
                     messages=[
                         {"role": "system", "content": "You extract food data from text and return ONLY a JSON object. No other text."},
-                        {"role": "user", "content": f"""Extract the food information from this AI response and return ONLY valid JSON:
+                        {
+                            "role": "user",
+                            "content": f"""Extract the food information from this AI response and return ONLY valid JSON:
 
-{raw_response[:800]}
+{raw_response[:1200]}
 
 Return this exact JSON format:
-{{"food_name":"Indian/cultural name of the food","description":"2-3 sentences about what this dish is and its ingredients","calories":350,"protein":15.0,"carbs":45.0,"fat":12.0,"fiber":3.0,"sugar":5.0,"health_rating":7,"serving_size":"1 plate","points":["Benefit 1","Benefit 2","Benefit 3","Benefit 4","Tip"]}}"""}
+{{"food_name":"Indian/cultural name of the food","description":"2-3 sentences about what this dish is and its ingredients","calories":350,"protein":15.0,"carbs":45.0,"fat":12.0,"fiber":3.0,"sugar":5.0,"health_rating":7,"serving_size":"1 plate","points":["Benefit 1","Benefit 2","Benefit 3","Benefit 4","Tip"]}}""",
+                        },
                     ],
                     model="openai/gpt-oss-120b",
                     temperature=0.1,
-                    max_tokens=600
+                    max_tokens=700,
                 )
-                fix_response = fix_completion.choices[0].message.content.strip()
-                
-                # Clean fix_response
-                fix_response = re.sub(r'<think>[\s\S]*?</think>', '', fix_response).strip()
-                if "```" in fix_response:
-                    match = re.search(r'```(?:json)?\s*([\s\S]*?)```', fix_response)
-                    if match:
-                        fix_response = match.group(1).strip()
-                if not fix_response.startswith("{"):
-                    si = fix_response.find("{")
-                    ei = fix_response.rfind("}") + 1
-                    if si != -1 and ei > si:
-                        fix_response = fix_response[si:ei]
-                
+                fix_response = _extract_json_object(fix_completion.choices[0].message.content or "")
                 food_data = json.loads(fix_response)
                 logger.info("Successfully re-parsed food data via text model")
-                return {"status": "success", "data": food_data}
             except Exception as reparse_err:
                 logger.warning(f"Re-parse also failed: {reparse_err}")
                 return {
-                    "status": "success",
-                    "data": {
-                        "food_name": "Unidentified Food",
-                        "description": "The AI could not return structured data. Please use the search bar above to find your specific food for accurate nutritional information.",
-                        "calories": 300, "protein": 12.0, "carbs": 35.0, "fat": 10.0,
-                        "fiber": 3.0, "sugar": 5.0, "health_rating": 5,
-                        "serving_size": "1 serving",
-                        "points": [
-                            "AI returned unstructured analysis — values are estimated",
-                            "Use the search bar to find your exact food",
-                            "Type the dish name (e.g., 'biryani', 'dal') for precise macros",
-                            "Try capturing a clearer photo with good lighting",
-                            "Make sure only the food plate is visible in the image"
-                        ]
-                    }
+                    "status": "error",
+                    "message": "Could not extract structured nutrition details from this image. Please retry with a clearer photo or search for your meal above.",
                 }
-            
+
+        if not isinstance(food_data, dict) or not food_data.get("food_name"):
+            return {
+                "status": "error",
+                "message": "No recognizable food dish found in the image. Please take a closer, well-lit photo of your meal.",
+            }
+
+        food_data.setdefault("description", "")
+        food_data.setdefault("calories", 0)
+        food_data.setdefault("protein", 0)
+        food_data.setdefault("carbs", 0)
+        food_data.setdefault("fat", 0)
+        food_data.setdefault("fiber", 0)
+        food_data.setdefault("sugar", 0)
+        food_data.setdefault("health_rating", 5)
+        food_data.setdefault("serving_size", "1 serving")
+        if not isinstance(food_data.get("points"), list):
+            food_data["points"] = []
+
+        return {"status": "success", "data": food_data}
+
     except Exception as e:
         logger.error(f"Food Analysis Error: {e}")
         return {"status": "error", "message": f"Food analysis failed: {str(e)}"}

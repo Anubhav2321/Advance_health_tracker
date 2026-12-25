@@ -8,24 +8,25 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 @router.get("/weekly/{user_email}")
-async def get_weekly_stats(user_email: str):
+async def get_weekly_stats(user_email: str, days: int = 7):
     """
-    Fetches the last 7 days of health, workout, AND diet logs to generate real graph data.
+    Fetches the last N days (7, 14, or 30) of health, workout, AND diet logs to generate real graph data.
     Now includes carbs, protein, and fats from the diet_logs collection.
     """
     try:
         db = Database.db
+        num_days = max(7, min(30, days))
         
-        # Calculate the date range for the last 7 days
+        # Calculate the date range for the last num_days
         today = datetime.utcnow()
-        date_labels = [(today - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(6, -1, -1)]
+        date_labels = [(today - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(num_days - 1, -1, -1)]
         
         # 1. Fetch Health Logs (Calories, Water, Sleep, Steps)
         health_cursor = db.health_logs.find({
             "user_email": user_email,
             "log_date": {"$in": date_labels}
         })
-        health_logs = await health_cursor.to_list(length=7)
+        health_logs = await health_cursor.to_list(length=num_days)
         health_dict = {log["log_date"]: log for log in health_logs}
 
         # 2. Fetch Workout Logs (Volume)
@@ -33,7 +34,7 @@ async def get_weekly_stats(user_email: str):
             "user_email": user_email,
             "date": {"$in": date_labels}
         })
-        workout_logs = await workout_cursor.to_list(length=7)
+        workout_logs = await workout_cursor.to_list(length=num_days)
         workout_dict = {log["date"]: log for log in workout_logs}
 
         # 3. Fetch Diet Logs (Carbs, Protein, Fats) — NEW
@@ -41,7 +42,7 @@ async def get_weekly_stats(user_email: str):
             "user_email": user_email,
             "date": {"$in": date_labels}
         })
-        diet_logs = await diet_cursor.to_list(length=7)
+        diet_logs = await diet_cursor.to_list(length=num_days)
         diet_dict = {log["date"]: log for log in diet_logs}
 
         # 4. Format Data for the UI Charts
@@ -104,11 +105,15 @@ async def get_weekly_stats(user_email: str):
             if w_log.get("total_volume_kg", 0) > 0:
                 total_workouts += 1
 
-        # Format labels for UI (e.g., "Mon", "Tue")
-        short_labels = [datetime.strptime(d, "%Y-%m-%d").strftime("%a") for d in date_labels]
+        # Format labels for UI ("Mon" for 7 days, "Dec 18" for 14-30 days)
+        if num_days <= 7:
+            short_labels = [datetime.strptime(d, "%Y-%m-%d").strftime("%a") for d in date_labels]
+        else:
+            short_labels = [datetime.strptime(d, "%Y-%m-%d").strftime("%b %d") for d in date_labels]
 
         return {
             "status": "success",
+            "days": num_days,
             "labels": short_labels,
             "charts": {
                 "calories": calories_data,
@@ -122,8 +127,8 @@ async def get_weekly_stats(user_email: str):
             },
             "summary": {
                 "active_streak": streak_count,
-                "avg_calories": round(total_calories / 7) if total_calories > 0 else 0,
-                "avg_sleep": round(total_sleep / 7, 1) if total_sleep > 0 else 0,
+                "avg_calories": round(total_calories / num_days) if total_calories > 0 else 0,
+                "avg_sleep": round(total_sleep / num_days, 1) if total_sleep > 0 else 0,
                 "total_workouts": total_workouts,
                 "total_water": round(total_water, 1),
                 "best_day": best_day_label
