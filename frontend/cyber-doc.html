@@ -6,9 +6,9 @@
     <title>BioNexus | Cyber-Doc AI</title>
     <meta name="description" content="BioNexus Cyber-Doc AI: Multilingual clinical consultation with voice support and session history.">
 
-    <script src="js/theme-loader.js?v=5.1"></script>
+    <script src="js/theme-loader.js?v=5.2"></script>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link rel="stylesheet" href="css/style.css?v=5.1">
+    <link rel="stylesheet" href="css/style.css?v=5.2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
@@ -65,8 +65,8 @@
             padding-top: env(safe-area-inset-top, 0px);
             padding-bottom: env(safe-area-inset-bottom, 0px);
             background: var(--modal-surface);
-            backdrop-filter: blur(34px) saturate(190%);
-            -webkit-backdrop-filter: blur(34px) saturate(190%);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
             border-right: 1px solid var(--glass-border-strong);
             z-index: 101;
             display: flex;
@@ -582,14 +582,16 @@
             position: relative;
         }
 
-        .welcome-card .doc-icon::after {
-            content: "";
-            position: absolute;
-            inset: -5px;
-            border-radius: 20px;
-            border: 1.5px dashed rgba(var(--accent-rgb), 0.34);
-            animation: bn-orbit-cw 18s linear infinite;
-            pointer-events: none;
+        @media (min-width: 1024px) {
+            .welcome-card .doc-icon::after {
+                content: "";
+                position: absolute;
+                inset: -5px;
+                border-radius: 20px;
+                border: 1.5px dashed rgba(var(--accent-rgb), 0.34);
+                animation: bn-orbit-cw 18s linear infinite;
+                pointer-events: none;
+            }
         }
 
         .welcome-card h3 {

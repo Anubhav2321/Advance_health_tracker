@@ -358,8 +358,7 @@
     stroke-linecap: round;
     stroke-dasharray: 314.16;
     stroke-dashoffset: 314.16;
-    filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.35));
-    transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .inner-ring-bg {
@@ -684,26 +683,30 @@
 
 .metric-ecg-svg polyline {
     stroke-dasharray: 85;
-    animation: bn-ecg-flow 2.8s ease-in-out infinite;
+    animation: bn-ecg-flow 1.2s var(--spring-snappy) 1 forwards;
 }
 
 .metric-card-water .metric-wave-bg {
     position: absolute;
     left: 0;
     bottom: -4px;
-    width: 200%;
-    height: 36px;
+    width: 115%;
+    height: 34px;
     color: rgba(var(--accent-rgb), 0.11);
     pointer-events: none;
     z-index: 1;
-    animation: bn-liquid-slide 6.5s linear infinite;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+    .metric-card-water:hover .metric-wave-bg {
+        width: 200%;
+        animation: bn-liquid-slide 4s linear infinite;
+    }
+
     .cyber-doc-card:hover,
     .ria-quick-card:hover,
     .metric-card:hover {
-        transform: translateY(-3px) scale(1.01);
+        transform: translateY(-2px);
         border-color: rgba(var(--accent-rgb), 0.34);
     }
 }
@@ -953,15 +956,15 @@
     height: 100%;
     padding: 14px;
     background: var(--overlay-backdrop);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 200;
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.22s ease, visibility 0.22s ease;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .modal-overlay.hidden {
@@ -972,8 +975,8 @@
 
 .ria-chat-box {
     background: var(--modal-surface);
-    backdrop-filter: blur(32px) saturate(190%);
-    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
     width: 100%;
     max-width: 410px;
     height: 78dvh;
@@ -1114,8 +1117,8 @@
 /* Log Health Data Modal */
 .modal-content {
     background: var(--modal-surface);
-    backdrop-filter: blur(32px) saturate(190%);
-    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
     width: 100%;
     max-width: 440px;
     border-radius: var(--radius-xl);

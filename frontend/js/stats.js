@@ -48,6 +48,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const commonOptions = {
         responsive: true,
         maintainAspectRatio: false,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        animation: { duration: 360 },
         plugins: {
             legend: { display: false },
             tooltip: {

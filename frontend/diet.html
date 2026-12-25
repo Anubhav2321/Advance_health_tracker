@@ -6,9 +6,9 @@
     <title>BioNexus | Nutrition & Meals</title>
     <meta name="description" content="BioNexus Nutrition — Track meals, macros, scan food photos, and consult RIA Dietitian">
 
-    <script src="js/theme-loader.js?v=5.1"></script>
+    <script src="js/theme-loader.js?v=5.2"></script>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link rel="stylesheet" href="css/style.css?v=5.1">
+    <link rel="stylesheet" href="css/style.css?v=5.2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
@@ -315,15 +315,17 @@
 
         .scanner-beam {
             position: absolute;
+            top: 10px;
             left: 10px;
             right: 10px;
             height: 2px;
             background: linear-gradient(90deg, transparent, var(--accent-orange), rgba(255, 255, 255, 0.9), var(--accent-orange), transparent);
-            box-shadow: 0 0 12px rgba(255, 159, 10, 0.7);
+            box-shadow: 0 0 10px rgba(255, 159, 10, 0.65);
             border-radius: 999px;
             pointer-events: none;
             z-index: 3;
-            animation: bn-scan-sweep 2.6s ease-in-out infinite;
+            will-change: transform;
+            animation: bn-scan-sweep 2.4s ease-in-out infinite;
         }
 
         .preview-actions { display: flex; gap: 8px; margin-top: 10px; }

@@ -127,7 +127,7 @@
     function animateNumber(el, targetValue, options) {
         if (!el) return;
         const opts = options || {};
-        const duration = typeof opts.duration === 'number' ? opts.duration : 720;
+        const duration = typeof opts.duration === 'number' ? opts.duration : 420;
         const decimals = typeof opts.decimals === 'number' ? opts.decimals : 0;
         const suffix = opts.suffix || '';
         const prefix = opts.prefix || '';
@@ -186,8 +186,8 @@
             document.body.prepend(canvas);
         }
 
-        // Pointer specular sheen tracking on desktop hover devices
-        if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+        // Pointer specular sheen tracking strictly on fine-pointer desktop devices
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
             let activeCard = null;
             let rafId = null;
             let lastX = 0;

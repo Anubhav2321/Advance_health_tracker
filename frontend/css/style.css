@@ -17,10 +17,11 @@
     --surface-light: rgba(255, 255, 255, 0.055);
     --surface-elevated: rgba(34, 39, 52, 0.78);
     --glass-bg: rgba(22, 26, 36, 0.58);
-    --glass-thick: rgba(16, 19, 27, 0.86);
+    --glass-bg-mobile: rgba(22, 27, 38, 0.86);
+    --glass-thick: rgba(16, 19, 27, 0.88);
     --glass-thin: rgba(255, 255, 255, 0.045);
-    --dock-bg: rgba(22, 26, 36, 0.78);
-    --modal-surface: rgba(20, 24, 34, 0.92);
+    --dock-bg: rgba(20, 24, 34, 0.84);
+    --modal-surface: rgba(20, 24, 34, 0.94);
     --select-option-bg: #151822;
 
     /* Specular Rim & Hairline Borders */
@@ -94,10 +95,11 @@
     --surface-light: rgba(15, 23, 42, 0.04);
     --surface-elevated: rgba(255, 255, 255, 0.92);
     --glass-bg: rgba(255, 255, 255, 0.70);
-    --glass-thick: rgba(255, 255, 255, 0.88);
+    --glass-bg-mobile: rgba(255, 255, 255, 0.88);
+    --glass-thick: rgba(255, 255, 255, 0.90);
     --glass-thin: rgba(255, 255, 255, 0.50);
-    --dock-bg: rgba(255, 255, 255, 0.82);
-    --modal-surface: rgba(255, 255, 255, 0.95);
+    --dock-bg: rgba(255, 255, 255, 0.86);
+    --modal-surface: rgba(255, 255, 255, 0.96);
     --select-option-bg: #ffffff;
 
     /* Specular Rim & Hairline Borders */
@@ -152,20 +154,19 @@ html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
 }
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
     background-color: var(--bg-dark);
-    background-image: var(--canvas-grad-1), var(--canvas-grad-2), var(--canvas-grad-3);
-    background-attachment: fixed;
     color: var(--text-primary);
     line-height: 1.5;
     overflow-x: hidden;
     min-height: 100vh;
     min-height: 100dvh;
     padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-    transition: background-color 0.3s ease, color 0.25s ease;
+    transition: background-color 0.25s ease, color 0.22s ease;
 }
 
 .tabular-nums {
@@ -879,7 +880,7 @@ body {
 }
 
 /* =====================================================
-   iPhone / iOS Liquid Glass Motion & Vector Graphics System
+   iPhone / iOS Liquid Glass Motion & 90fps GPU Pipeline
    ===================================================== */
 .bn-ambient-canvas {
     position: fixed;
@@ -887,73 +888,68 @@ body {
     pointer-events: none;
     z-index: -1;
     overflow: hidden;
+    background-image: var(--canvas-grad-1), var(--canvas-grad-2), var(--canvas-grad-3);
+    transform: translateZ(0);
     contain: strict;
 }
 
+/* Pre-faded radial gradients (zero runtime filter:blur GPU passes) */
 .bn-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(72px);
-    opacity: 0.16;
-    will-change: transform;
-    transform: translate3d(0, 0, 0);
+    opacity: 0.22;
+    pointer-events: none;
 }
 
 [data-theme="light"] .bn-orb {
-    opacity: 0.12;
-    filter: blur(84px);
+    opacity: 0.16;
 }
 
 .bn-orb-1 {
-    width: min(58vw, 460px);
-    height: min(58vw, 460px);
-    top: -12%;
-    left: -10%;
-    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.85), rgba(var(--accent-rgb), 0) 70%);
-    animation: bn-orb-drift-1 22s ease-in-out infinite alternate;
+    width: min(72vw, 540px);
+    height: min(72vw, 540px);
+    top: -16%;
+    left: -14%;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.36) 0%, rgba(var(--accent-rgb), 0.12) 38%, transparent 70%);
 }
 
 .bn-orb-2 {
-    width: min(62vw, 500px);
-    height: min(62vw, 500px);
-    bottom: -16%;
-    right: -12%;
-    background: radial-gradient(circle, rgba(168, 85, 247, 0.72), rgba(168, 85, 247, 0) 70%);
-    animation: bn-orb-drift-2 26s ease-in-out infinite alternate;
+    width: min(76vw, 580px);
+    height: min(76vw, 580px);
+    bottom: -18%;
+    right: -14%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(168, 85, 247, 0.08) 40%, transparent 70%);
 }
 
 .bn-orb-3 {
-    width: min(44vw, 340px);
-    height: min(44vw, 340px);
-    top: 38%;
-    left: 42%;
-    opacity: 0.08;
-    background: radial-gradient(circle, rgba(48, 209, 88, 0.65), rgba(48, 209, 88, 0) 72%);
-    animation: bn-orb-drift-3 30s ease-in-out infinite alternate;
+    display: none;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+    .bn-orb-1 {
+        animation: bn-orb-drift-1 26s ease-in-out infinite alternate;
+    }
+
+    .bn-orb-2 {
+        animation: bn-orb-drift-2 30s ease-in-out infinite alternate;
+    }
 }
 
 @keyframes bn-orb-drift-1 {
     0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(7vw, 6vh, 0) scale(1.08); }
-    100% { transform: translate3d(2vw, 11vh, 0) scale(0.95); }
+    100% { transform: translate3d(4vw, 6vh, 0) scale(1.06); }
 }
 
 @keyframes bn-orb-drift-2 {
     0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(-8vw, -5vh, 0) scale(1.1); }
-    100% { transform: translate3d(-3vw, -10vh, 0) scale(0.96); }
+    100% { transform: translate3d(-4vw, -6vh, 0) scale(1.06); }
 }
 
-@keyframes bn-orb-drift-3 {
-    0% { transform: translate3d(-10%, -8%, 0) scale(0.92); }
-    100% { transform: translate3d(12%, 8%, 0) scale(1.08); }
-}
-
-/* iOS Spring Stagger Entrance */
+/* iOS Spring Stagger Entrance (strictly GPU transform + opacity) */
 @keyframes bn-spring-enter {
     from {
         opacity: 0;
-        transform: translate3d(0, 14px, 0) scale(0.975);
+        transform: translate3d(0, 12px, 0) scale(0.985);
     }
     to {
         opacity: 1;
@@ -962,7 +958,7 @@ body {
 }
 
 .bn-spring-in {
-    animation: bn-spring-enter 0.56s var(--spring-snappy) both;
+    animation: bn-spring-enter 0.38s var(--spring-snappy) both;
 }
 
 /* Tactile iOS Spring Interactions */
@@ -979,7 +975,8 @@ body {
 .sidebar-link,
 .back-btn,
 .header-ria-btn {
-    transition: transform 0.24s var(--spring-bounce), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease;
+    touch-action: manipulation;
+    transition: transform 0.2s var(--spring-bounce), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .nav-item:active,
@@ -993,62 +990,62 @@ body {
 .action-btn:active,
 .back-btn:active,
 .header-ria-btn:active {
-    transform: scale(0.93);
+    transform: scale(0.94);
 }
 
 .nav-item i {
-    transition: transform 0.34s var(--spring-bounce), color 0.2s ease;
+    transition: transform 0.28s var(--spring-bounce), color 0.16s ease;
 }
 
 @keyframes bn-tab-pop {
-    0% { transform: scale(0.84) translateY(2px); }
-    60% { transform: scale(1.14) translateY(-1px); }
-    100% { transform: scale(1.02) translateY(0); }
+    0% { transform: scale(0.86) translate3d(0, 2px, 0); }
+    65% { transform: scale(1.1) translate3d(0, -1px, 0); }
+    100% { transform: scale(1) translate3d(0, 0, 0); }
 }
 
 .nav-item.active i {
-    animation: bn-tab-pop 0.44s var(--spring-bounce) forwards;
+    animation: bn-tab-pop 0.36s var(--spring-bounce) forwards;
 }
 
-/* Pointer-Reactive Liquid Glass Specular Sheen */
+/* Pointer-Reactive Specular Sheen (Desktop fine pointer only) */
 .bn-glass-glint {
     position: relative;
     overflow: hidden;
 }
 
-.bn-glass-glint::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    opacity: 0;
-    background: radial-gradient(
-        260px circle at var(--mx, 50%) var(--my, 20%),
-        rgba(255, 255, 255, 0.14),
-        rgba(var(--accent-rgb), 0.05) 38%,
-        transparent 70%
-    );
-    transition: opacity 0.28s ease;
-    z-index: 1;
-}
+@media (hover: hover) and (pointer: fine) {
+    .bn-glass-glint::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        opacity: 0;
+        background: radial-gradient(
+            260px circle at var(--mx, 50%) var(--my, 20%),
+            rgba(255, 255, 255, 0.14),
+            rgba(var(--accent-rgb), 0.05) 38%,
+            transparent 70%
+        );
+        transition: opacity 0.24s ease;
+        z-index: 1;
+    }
 
-[data-theme="light"] .bn-glass-glint::after {
-    background: radial-gradient(
-        260px circle at var(--mx, 50%) var(--my, 20%),
-        rgba(255, 255, 255, 0.48),
-        rgba(var(--accent-rgb), 0.08) 42%,
-        transparent 72%
-    );
-}
+    [data-theme="light"] .bn-glass-glint::after {
+        background: radial-gradient(
+            260px circle at var(--mx, 50%) var(--my, 20%),
+            rgba(255, 255, 255, 0.45),
+            rgba(var(--accent-rgb), 0.08) 42%,
+            transparent 72%
+        );
+    }
 
-@media (hover: hover) {
     .bn-glass-glint:hover::after {
         opacity: 1;
     }
 }
 
-/* Reusable iOS Biometric Waveform Bars */
+/* Biometric Waveform Bars (active recording or hover animated; calm & static on idle mobile) */
 .bn-wave-bars {
     display: inline-flex;
     align-items: center;
@@ -1061,20 +1058,37 @@ body {
     width: 2.5px;
     border-radius: 999px;
     background: currentColor;
-    height: 45%;
     transform-origin: center;
-    animation: bn-wave-eq 1.15s ease-in-out infinite;
 }
 
-.bn-wave-bars span:nth-child(1) { animation-delay: 0s; height: 42%; }
-.bn-wave-bars span:nth-child(2) { animation-delay: 0.18s; height: 85%; }
-.bn-wave-bars span:nth-child(3) { animation-delay: 0.34s; height: 62%; }
-.bn-wave-bars span:nth-child(4) { animation-delay: 0.52s; height: 95%; }
-.bn-wave-bars span:nth-child(5) { animation-delay: 0.26s; height: 50%; }
+.bn-wave-bars span:nth-child(1) { height: 42%; }
+.bn-wave-bars span:nth-child(2) { height: 85%; }
+.bn-wave-bars span:nth-child(3) { height: 62%; }
+.bn-wave-bars span:nth-child(4) { height: 95%; }
+.bn-wave-bars span:nth-child(5) { height: 50%; }
+
+.voice-status.active .bn-wave-bars span {
+    animation: bn-wave-eq 0.9s ease-in-out infinite;
+}
+
+.voice-status.active .bn-wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+.voice-status.active .bn-wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+.voice-status.active .bn-wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+.voice-status.active .bn-wave-bars span:nth-child(5) { animation-delay: 0.22s; }
+
+@media (hover: hover) and (pointer: fine) {
+    .bn-wave-bars span {
+        animation: bn-wave-eq 1.25s ease-in-out infinite;
+    }
+    .bn-wave-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .bn-wave-bars span:nth-child(3) { animation-delay: 0.34s; }
+    .bn-wave-bars span:nth-child(4) { animation-delay: 0.52s; }
+    .bn-wave-bars span:nth-child(5) { animation-delay: 0.26s; }
+}
 
 @keyframes bn-wave-eq {
     0%, 100% { transform: scaleY(0.45); opacity: 0.72; }
-    50% { transform: scaleY(1.1); opacity: 1; }
+    50% { transform: scaleY(1.08); opacity: 1; }
 }
 
 @keyframes bn-orbit-cw {
@@ -1088,27 +1102,88 @@ body {
 }
 
 @keyframes bn-ecg-flow {
-    0% { stroke-dashoffset: 120; opacity: 0.65; }
-    50% { opacity: 1; }
-    100% { stroke-dashoffset: 0; opacity: 0.65; }
+    0% { stroke-dashoffset: 85; opacity: 0.65; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
 }
 
 @keyframes bn-liquid-slide {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes bn-scan-sweep {
-    0% { top: 6%; opacity: 0.35; }
+    0% { transform: translate3d(0, 0, 0); opacity: 0.4; }
     15% { opacity: 0.95; }
     85% { opacity: 0.95; }
-    100% { top: 90%; opacity: 0.35; }
+    100% { transform: translate3d(0, 166px, 0); opacity: 0.4; }
 }
 
 @keyframes bn-pop-pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.06); }
-    100% { transform: scale(1); }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* =====================================================
+   90fps/120fps Mobile & Tablet Compositor Optimization
+   Keep light blur on sticky chrome; use fast translucent
+   frosted surfaces on scrolling interior cards.
+   ===================================================== */
+@media (max-width: 1023px) {
+    :root,
+    [data-theme="dark"],
+    [data-theme="light"] {
+        --glass-blur: blur(12px) saturate(155%);
+        --glass-bg: var(--glass-bg-mobile);
+    }
+
+    .bottom-nav,
+    .bn-toast {
+        backdrop-filter: blur(14px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+    }
+
+    .glass-card,
+    .liquid-glass,
+    .premium-macro-card,
+    .cyber-doc-card,
+    .ria-quick-card,
+    .metric-card,
+    .pill-link,
+    .workout-overview-card,
+    .action-btn,
+    .rest-timer,
+    .exercise-card,
+    .diet-summary,
+    .food-scanner-card,
+    .search-card,
+    .meal-item,
+    .planner-card,
+    .ria-diet-card,
+    .sum-card,
+    .chart-container,
+    .profile-header,
+    .bmi-gauge-card,
+    .macro-targets-card,
+    .settings-section,
+    .bot-msg,
+    .welcome-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: var(--glass-bg-mobile);
+    }
+
+    .bot-msg,
+    .user-msg {
+        contain: layout style;
+    }
+
+    .metric-card,
+    .chart-container,
+    .exercise-card,
+    .meal-item,
+    .sum-card {
+        contain: layout paint;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1116,7 +1191,8 @@ body {
     .bn-wave-bars span,
     .bn-ring-orbit,
     .bn-spring-in,
-    .nav-item.active i {
+    .nav-item.active i,
+    .scanner-beam {
         animation: none !important;
         transition-duration: 0.01ms !important;
     }
